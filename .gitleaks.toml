@@ -1,0 +1,17 @@
+# Recherche de secrets (ADR-0006) : règles par défaut de gitleaks, plus des exceptions exactes et justifiées.
+# Lu automatiquement par le contrôle avant commit (.githooks/pre-commit) et par la CI (.github/workflows/ci.yml).
+
+[extend]
+useDefault = true
+
+# Clé PUBLIQUE de l'extension (ADR-0004) : elle fixe l'ID et ne permet ni de signer ni de déchiffrer.
+# La clé privée correspondante n'est jamais dans le dépôt (~/.config/otp-vault/extension-key.pem).
+# L'exception ne vaut que pour cette règle, ce fichier et cette valeur exacte : une clé régénérée
+# serait de nouveau signalée, ce qui impose de revoir l'exception.
+[[allowlists]]
+description = "Clé publique de l'extension (ADR-0004)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)src/manifest\.json$''']
+regexTarget = "secret"
+regexes = ['''^MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsiwWeO3pIT1KWijmw1\+lr2a/v2sddfTnTvWyuujIEh1i5CALNxl1Gl4eok7/Nt78aRF7WM/oabPv3VN32m0eeXVf7dPWHeaJaqkcjqYdsXAdTt7nnCF8ve7yMVm6vtA0rIQCgXiADJlN32oY4XkLLxOmImY1LabyGzfY4YC1xqFJ7oc5WXPNLWIJn9BkdPWkDNAJYjy4jgBwEFL9fOoDuI3UnxDWO1V4E\+6702wwpuO/BR0yArzckHUO5N00y9HkXYD8TpxzulHWuUbUnQImEM7vcyZu3q43a9uRFaWpxUKvEaQAoPMtWZ3SGALj3kCKQ/F04xht7cTfBoRW0oEhuwIDAQAB$''']

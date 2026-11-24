@@ -12,6 +12,7 @@ Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké loc
 - Aucune requête réseau, aucun code distant, CSP stricte avec Trusted Types, messagerie externe fermée.
 - Aucune permission accordée pour l'instant ; les permissions validées (`storage`, `alarms`, `idle`) arriveront avec le code qui les utilise.
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
+- Recherche de secrets par gitleaks, avant chaque commit et en CI. Seule exception : la clé publique du manifest, limitée à sa valeur exacte (`.gitleaks.toml`).
 - Toutes les décisions : [registre des ADR](docs/adr/README.md).
 
 ## Prérequis
