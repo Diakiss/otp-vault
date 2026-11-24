@@ -3,14 +3,15 @@
 Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
 Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
 
-> **État : phase 1 terminée (fondations).** L'extension se charge, mais ne gère encore aucun compte.
-> N'y importer aucun secret réel avant la fin de la phase 7 (durcissement).
+> **État : phase 2 terminée (calcul des codes).** Le calcul des codes est prêt et testé, mais pas encore branché :
+> l'extension se charge sans gérer aucun compte. N'y importer aucun secret réel avant la fin de la phase 7 (durcissement).
 
 ## Sécurité en bref
 
 - Coffre chiffré (Argon2id + AES-256-GCM), clé uniquement en mémoire tant qu'il est déverrouillé : [ADR-0001](docs/adr/0001-architecture-coffre-service-worker.md), [ADR-0002](docs/adr/0002-derivation-de-cle-argon2id.md).
 - Aucune requête réseau, aucun code distant, CSP stricte avec Trusted Types, messagerie externe fermée.
 - Aucune permission accordée pour l'instant ; les permissions validées (`storage`, `alarms`, `idle`) arriveront avec le code qui les utilise.
+- Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
 - Recherche de secrets par gitleaks, avant chaque commit et en CI. Seule exception : la clé publique du manifest, limitée à sa valeur exacte (`.gitleaks.toml`).
 - Toutes les décisions : [registre des ADR](docs/adr/README.md).
@@ -56,6 +57,8 @@ empaquetée** → dossier `dist/`.
 
 ```
 src/          extension : manifest, service worker, interface (Preact)
+  core/       domaine pur, sans API du navigateur ni horloge : calcul des codes (otp/), puis import, chiffrement, coffre
+  shared/     types communs du domaine : Result, types nominaux
 scripts/      construction, contrôle des fichiers livrés, génération de clé ; logique testable dans scripts/lib/
 tests/        unit/ (node:test) et e2e/ (Puppeteer)
 docs/         décisions d'architecture (adr/) et rapports de phases
