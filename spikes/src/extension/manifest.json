@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "OTP Vault — banc d'essai phase 0",
+  "short_name": "OTP spike",
+  "version": "0.0.1",
+  "description": "Banc d'essai technique jetable. Aucun secret réel, aucune requête réseau.",
+  "minimum_chrome_version": "120",
+  "background": { "service_worker": "sw.js", "type": "module" },
+  "action": { "default_title": "Ouvrir le banc d'essai" },
+  "permissions": ["storage", "alarms", "idle"],
+  "externally_connectable": { "ids": [] },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'"
+  }
+}

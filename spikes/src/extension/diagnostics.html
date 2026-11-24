@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banc d'essai — diagnostics</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="diagnostics.js"></script>
+</head>
+<body data-state="idle">
+  <header>
+    <h1>Banc d'essai phase 0</h1>
+    <p class="hint">Aucun secret réel n'est manipulé ici : les QR testés sont synthétiques et aucune requête ne quitte l'extension.</p>
+  </header>
+  <main>
+    <section>
+      <h2>1. Tests automatiques</h2>
+      <p>Durée : 30 à 60 s (le calcul Argon2id est volontairement coûteux).</p>
+      <div class="actions">
+        <button id="run-all" type="button">Lancer tous les tests</button>
+        <button id="copy" type="button" disabled>Copier le rapport</button>
+        <a href="scan.html">Ouvrir le test caméra →</a>
+      </div>
+      <p id="run-status" class="status"></p>
+      <ul id="summary" class="summary"></ul>
+    </section>
+    <section>
+      <h2>2. Survie de la session à l'arrêt du service worker</h2>
+      <p>Cliquez sur « Écrire », ne touchez plus à l'extension pendant au moins 45 s, puis cliquez sur « Vérifier ».</p>
+      <div class="actions">
+        <button id="session-write" type="button">Écrire un jeton</button>
+        <button id="session-check" type="button">Vérifier</button>
+      </div>
+      <p id="session-status" class="status"></p>
+    </section>
+    <section>
+      <h2>3. Verrouillage de l'écran</h2>
+      <p>Verrouillez la session de l'ordinateur 20 s, déverrouillez, puis rafraîchissez : un événement « locked » doit apparaître.</p>
+      <div class="actions">
+        <button id="idle-refresh" type="button">Rafraîchir les événements</button>
+      </div>
+      <ul id="idle-events" class="summary"></ul>
+    </section>
+    <section>
+      <h2>Rapport complet</h2>
+      <pre id="report"></pre>
+    </section>
+  </main>
+</body>
+</html>

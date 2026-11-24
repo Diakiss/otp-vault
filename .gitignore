@@ -1,0 +1,13 @@
+# Dépendances et artefacts générés
+node_modules/
+dist/
+coverage/
+
+# Secrets : la clé privée de l'extension ne doit jamais entrer dans le dépôt (ADR-0004)
+*.pem
+*.key
+.env
+.env.*
+
+# Système
+.DS_Store

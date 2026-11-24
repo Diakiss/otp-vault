@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banc d'essai — test caméra</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="scan.js"></script>
+</head>
+<body data-state="idle">
+  <header>
+    <h1>Test caméra : lecture d'un QR dense</h1>
+    <p class="hint">
+      Affichez sur votre téléphone l'image synthétique <code>ga-lot-10--net.png</code> (aucun vrai secret),
+      puis présentez-la à la webcam. N'utilisez <strong>pas</strong> un vrai export Google Authenticator :
+      cette page n'affiche jamais le contenu lu, mais un banc d'essai n'a pas à voir vos secrets.
+    </p>
+  </header>
+  <main>
+    <section>
+      <div class="actions">
+        <label>Décodeur
+          <select id="decoder">
+            <option value="auto">Automatique (natif, sinon zxing)</option>
+            <option value="natif">BarcodeDetector natif</option>
+            <option value="zxing">zxing-wasm</option>
+          </select>
+        </label>
+        <button id="start" type="button">Démarrer la caméra</button>
+        <button id="stop" type="button" disabled>Arrêter</button>
+        <a href="diagnostics.html">← Diagnostics</a>
+      </div>
+      <p id="status" class="status"></p>
+      <video id="preview" muted playsinline></video>
+    </section>
+    <section>
+      <h2>Résultat</h2>
+      <pre id="report"></pre>
+    </section>
+  </main>
+</body>
+</html>

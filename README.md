@@ -1,0 +1,62 @@
+# OTP Vault (nom provisoire)
+
+Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
+Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
+
+> **État : phase 1 terminée (fondations).** L'extension se charge, mais ne gère encore aucun compte.
+> N'y importer aucun secret réel avant la fin de la phase 7 (durcissement).
+
+## Sécurité en bref
+
+- Coffre chiffré (Argon2id + AES-256-GCM), clé uniquement en mémoire tant qu'il est déverrouillé : [ADR-0001](docs/adr/0001-architecture-coffre-service-worker.md), [ADR-0002](docs/adr/0002-derivation-de-cle-argon2id.md).
+- Aucune requête réseau, aucun code distant, CSP stricte avec Trusted Types, messagerie externe fermée.
+- Aucune permission accordée pour l'instant ; les permissions validées (`storage`, `alarms`, `idle`) arriveront avec le code qui les utilise.
+- Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
+- Toutes les décisions : [registre des ADR](docs/adr/README.md).
+
+## Prérequis
+
+- Node.js 24 ou plus récent (exécute TypeScript nativement).
+- Google Chrome et/ou Brave (tests de bout en bout et usage).
+- Recommandé : [gitleaks](https://github.com/gitleaks/gitleaks) pour la recherche de secrets avant commit.
+
+## Démarrer
+
+```bash
+npm ci                 # dépendances épinglées, sans script d'installation
+npm run hooks:install  # active le contrôle avant commit (.githooks/pre-commit)
+npm run verify         # types, lint, tests + couverture, construction, contrôle des fichiers livrés
+```
+
+Charger l'extension : page des extensions du navigateur → **mode développeur** → **Charger l'extension non
+empaquetée** → dossier `dist/`.
+
+## Commandes
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run build` | Construit l'extension dans `dist/` (`build:watch` pour reconstruire en continu). |
+| `npm run typecheck` | Vérifie les types de l'extension, des scripts et des tests. |
+| `npm run lint` | Analyse statique, règles de sécurité comprises ; aucun avertissement toléré. |
+| `npm test` | Tests unitaires ; échoue sous 95 % de lignes et de fonctions ou 90 % de branches couvertes. |
+| `npm run test:e2e` | Reconstruit puis teste l'extension dans les navigateurs installés (`E2E_BROWSERS=chrome,brave`). |
+| `npm run check:bundle` | Refuse `eval`, `new Function` et les URL distantes dans `dist/`. |
+| `npm run verify` | Enchaîne typecheck, lint, test, build et check:bundle. |
+| `npm run audit` | Audit des vulnérabilités connues (seuil : élevé). |
+| `npm run key:generate` | Génère la clé de l'extension ; à ne lancer qu'une fois, la clé existe déjà. |
+
+## Identité de l'extension
+
+- ID fixe : **`bfahknpglpohhfgcgcnaapdnnkgeploh`**, dérivé de la clé publique inscrite dans `src/manifest.json` ([ADR-0004](docs/adr/0004-distribution-non-empaquetee.md)).
+- Clé privée correspondante : `~/.config/otp-vault/extension-key.pem`, droits 600, **jamais dans le dépôt**.
+  Elle ne sert qu'à signer un éventuel paquet CRX ; la perdre ne change pas l'ID tant que le manifest garde sa clé publique.
+
+## Organisation
+
+```
+src/          extension : manifest, service worker, interface (Preact)
+scripts/      construction, contrôle des fichiers livrés, génération de clé ; logique testable dans scripts/lib/
+tests/        unit/ (node:test) et e2e/ (Puppeteer)
+docs/         décisions d'architecture (adr/) et rapports de phases
+spikes/       bancs d'essai jetables de la phase 0
+```

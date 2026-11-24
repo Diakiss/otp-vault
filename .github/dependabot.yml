@@ -1,0 +1,17 @@
+# Mises à jour proposées chaque semaine, après 14 jours de recul (ADR-0006).
+# Les correctifs de sécurité ne sont pas soumis à ce délai.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14

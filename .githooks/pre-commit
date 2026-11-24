@@ -1,0 +1,13 @@
+#!/bin/sh
+# Garde-fous avant chaque commit (ADR-0006). Activation, une fois par clone : npm run hooks:install
+set -eu
+
+npm run --silent typecheck
+npm run --silent lint
+
+if command -v gitleaks >/dev/null 2>&1; then
+  # Syntaxe de gitleaks ≥ 8.19 : analyse des seules modifications indexées, secrets masqués dans le rapport.
+  gitleaks git --pre-commit --staged --redact --no-banner
+else
+  echo "⚠ gitleaks introuvable : recherche de secrets ignorée (installation : brew install gitleaks)." >&2
+fi

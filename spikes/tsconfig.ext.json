@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["chrome"]
+  },
+  "include": [
+    "src/extension/**/*.ts",
+    "src/control-open/**/*.ts",
+    "src/control-silent/**/*.ts",
+    "src/probe/**/*.ts",
+    "src/shared/**/*.ts"
+  ]
+}

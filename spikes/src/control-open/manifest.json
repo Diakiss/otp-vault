@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Témoin ouvert — phase 0",
+  "version": "0.0.1",
+  "description": "Sans externally_connectable, avec écouteurs externes : témoin positif du test de messagerie.",
+  "background": { "service_worker": "sw.js", "type": "module" }
+}

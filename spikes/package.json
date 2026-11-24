@@ -1,0 +1,32 @@
+{
+  "name": "otp-vault-phase0-spikes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phase 0 : bancs d'essai techniques jetables (décodage QR, Argon2id, CSP, messagerie, cycle de vie MV3).",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.ext.json",
+    "fixtures": "node scripts/generate-fixtures.ts",
+    "build": "node scripts/build.ts",
+    "bench:node": "node scripts/bench-node.ts",
+    "test:browsers": "node scripts/run-automated.ts"
+  },
+  "dependencies": {
+    "hash-wasm": "4.13.0",
+    "zxing-wasm": "3.1.6"
+  },
+  "devDependencies": {
+    "@types/chrome": "0.3.7",
+    "@types/node": "26.6.6",
+    "@types/pngjs": "6.0.5",
+    "@types/qrcode": "1.5.6",
+    "esbuild": "0.28.2",
+    "pngjs": "7.0.0",
+    "puppeteer-core": "25.16.0",
+    "qrcode": "1.5.4",
+    "typescript": "7.0.2"
+  }
+}

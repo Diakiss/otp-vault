@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbf9;
+  --fg: #1d1d1b;
+  --muted: #62625c;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #181817;
+    --fg: #ececea;
+    --muted: #a3a39d;
+  }
+}
+
+body {
+  margin: 0;
+  width: 320px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.popup {
+  padding: 16px;
+}
+
+.popup h1 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.popup p {
+  margin: 0;
+  color: var(--muted);
+}
