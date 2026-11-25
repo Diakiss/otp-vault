@@ -3,15 +3,17 @@
 Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
 Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
 
-> **État : phase 4 terminée (coffre chiffré).** Le calcul des codes, la lecture des exports Google Authenticator et le
-> coffre chiffré sont prêts et testés, mais pas encore branchés : l'extension se charge sans gérer aucun compte.
+> **État : phase 5 terminée (service worker et messagerie).** Le coffre chiffré tourne dans le service worker,
+> derrière une messagerie filtrée, avec le verrouillage automatique. Les interfaces (création du coffre, import,
+> affichage des codes) arrivent en phase 6 : les pages actuelles sont provisoires.
 > N'y importer aucun secret réel avant la fin de la phase 7 (durcissement).
 
 ## Sécurité en bref
 
 - Coffre chiffré (Argon2id + AES-256-GCM), clé uniquement en mémoire tant qu'il est déverrouillé, modification de l'enveloppe détectée : [ADR-0001](docs/adr/0001-architecture-coffre-service-worker.md), [ADR-0002](docs/adr/0002-derivation-de-cle-argon2id.md), [ADR-0009](docs/adr/0009-coffre-chiffre.md).
 - Aucune requête réseau, aucun code distant, CSP stricte avec Trusted Types, messagerie externe fermée.
-- Aucune permission accordée pour l'instant ; les permissions validées (`storage`, `alarms`, `idle`) arriveront avec le code qui les utilise.
+- Seules les pages de l'extension joignent le service worker, chacune limitée à ses actions, et chaque message est validé ; verrouillage après 5 min d'inactivité ou quand la session de l'ordinateur se verrouille : [ADR-0010](docs/adr/0010-service-worker-et-messagerie.md).
+- Permissions limitées à `storage`, `alarms` et `idle`, sans aucun accès aux sites web.
 - Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Imports lus par du code écrit à la main, borné et soumis au fuzzing ; libellés nettoyés contre l'usurpation visuelle : [ADR-0008](docs/adr/0008-import-google-authenticator.md).
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
@@ -60,12 +62,15 @@ empaquetée** → dossier `dist/`.
 ## Organisation
 
 ```
-src/          extension : manifest, service worker, interface (Preact)
+src/          extension : manifest, service worker (background/), interface Preact (ui/)
   core/       domaine pur, sans API du navigateur ni horloge : calcul des codes (otp/), lecture des imports (import/),
-              chiffrement (crypto/) et coffre (vault/)
+              chiffrement (crypto/), coffre et verrouillage automatique (vault/)
+  infrastructure/  adaptateurs des API chrome.* : stockage, alarmes, horloge du système
+  messaging/  messages entre les pages et le service worker : protocole, validation, droits des pages, routeur, client
   shared/     outils communs du domaine : Result, types nominaux, base64, octets sensibles, lecture stricte du JSON
 scripts/      construction, contrôles des fichiers livrés et des sources, génération de clé ; logique testable dans scripts/lib/
-tests/        unit/ (node:test), e2e/ (Puppeteer) et fixtures/ (données de test synthétiques)
+tests/        unit/ (node:test), e2e/ (Puppeteer ; extensions sonde et témoin dans e2e/fixtures/)
+              et fixtures/ (données de test synthétiques)
 docs/         décisions d'architecture (adr/) et rapports de phases
 spikes/       bancs d'essai jetables de la phase 0
 ```

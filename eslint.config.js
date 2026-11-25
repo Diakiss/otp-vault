@@ -10,6 +10,7 @@ import tseslint from 'typescript-eslint';
 const HTML_SINK = 'Écriture HTML par chaîne interdite (Trusted Types, ADR-0001) : utiliser textContent ou des composants.';
 const PLAIN_STORAGE = 'Stockage en clair interdit : passer par chrome.storage, via la couche infrastructure.';
 const SYSTEM_CLOCK = 'Horloge système interdite dans le domaine (ADR-0007) : recevoir l\'instant en paramètre.';
+const UI_BOUNDARY = 'Frontière de l\'interface (ADR-0001, ADR-0010) : seul le service worker manipule le stockage et les clés ; passer par le client de messagerie.';
 
 // Un bloc qui redéfinit une règle remplace sa liste au lieu de la compléter : les blocs plus stricts
 // reprennent donc ces listes communes avant d'y ajouter leurs propres interdictions.
@@ -30,7 +31,9 @@ const RESTRICTED_SYNTAX = [
 ];
 
 export default defineConfig([
-  { ignores: ['dist/**', 'coverage/**', 'spikes/**', 'eslint.config.js'] },
+  // Les extensions de test (sonde, témoin) sont en JavaScript brut, chargées telles quelles par les tests de bout en
+  // bout ; check:sources et gitleaks les analysent malgré tout.
+  { ignores: ['dist/**', 'coverage/**', 'spikes/**', 'tests/e2e/fixtures/**', 'eslint.config.js'] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -86,6 +89,14 @@ export default defineConfig([
         { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: SYSTEM_CLOCK },
         { selector: "CallExpression[callee.name='Date']", message: SYSTEM_CLOCK },
       ],
+    },
+  },
+  {
+    // Interface (ADR-0001, ADR-0010) : les pages ne lisent ni le stockage ni les clés, elles écrivent au service worker.
+    files: ['src/ui/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': ['error', ...RESTRICTED_PROPERTIES, { object: 'chrome', property: 'storage', message: UI_BOUNDARY }],
+      'no-restricted-imports': ['error', { patterns: [{ group: ['**/core/vault/**', '**/core/crypto/**'], message: UI_BOUNDARY }] }],
     },
   },
   {

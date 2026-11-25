@@ -6,7 +6,16 @@ import { createHash } from 'node:crypto';
 import type { KeyDerivation } from '../../../../src/core/crypto/kdf.ts';
 import type { RandomSource } from '../../../../src/core/crypto/random.ts';
 import type { StoredEnvelope } from '../../../../src/core/crypto/vault-envelope.ts';
-import type { Clock, SessionKeyStore, ThrottleRepository, VaultRepository } from '../../../../src/core/vault/ports.ts';
+import type {
+  ActivityStore,
+  Clock,
+  LockScheduler,
+  SessionKeyStore,
+  SettingsRepository,
+  ThrottleRepository,
+  VaultRepository,
+} from '../../../../src/core/vault/ports.ts';
+import type { VaultSettings } from '../../../../src/core/vault/settings.ts';
 import type { ThrottleState } from '../../../../src/core/vault/unlock-throttle.ts';
 import { VaultService, type VaultDependencies } from '../../../../src/core/vault/vault-service.ts';
 
@@ -61,6 +70,47 @@ export class MemoryThrottleRepository implements ThrottleRepository {
 
   save(state: ThrottleState): Promise<void> {
     this.stored = throughJson(state);
+    return Promise.resolve();
+  }
+}
+
+export class MemoryActivityStore implements ActivityStore {
+  stored: unknown = undefined;
+
+  load(): Promise<unknown> {
+    return Promise.resolve(this.stored);
+  }
+
+  save(atMs: number): Promise<void> {
+    this.stored = atMs;
+    return Promise.resolve();
+  }
+}
+
+export class MemorySettingsRepository implements SettingsRepository {
+  stored: unknown = undefined;
+
+  load(): Promise<unknown> {
+    return Promise.resolve(this.stored);
+  }
+
+  save(settings: VaultSettings): Promise<void> {
+    this.stored = throughJson(settings);
+    return Promise.resolve();
+  }
+}
+
+/** Alarme factice : retient l'échéance programmée, `undefined` quand il n'y en a aucune. */
+export class FakeLockScheduler implements LockScheduler {
+  scheduledAt: number | undefined = undefined;
+
+  schedule(atMs: number): Promise<void> {
+    this.scheduledAt = atMs;
+    return Promise.resolve();
+  }
+
+  cancel(): Promise<void> {
+    this.scheduledAt = undefined;
     return Promise.resolve();
   }
 }

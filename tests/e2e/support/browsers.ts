@@ -4,6 +4,9 @@
  * ce qui exige `pipe: true` et --enable-unsafe-extension-debugging.
  *
  * Variables d'environnement : E2E_BROWSERS=chrome,brave (sélection), CHROME_PATH, BRAVE_PATH (chemins).
+ *
+ * Un profil fourni par l'appelant (`temporaryProfile`) survit à la fermeture du navigateur : relancer le navigateur
+ * sur ce profil simule un redémarrage. Des extensions supplémentaires (sonde, témoin) peuvent être installées.
  */
 import { access, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -21,7 +24,23 @@ export interface BrowserTarget {
 export interface ExtensionSession {
   readonly browser: Browser;
   readonly extensionId: string;
+  /** Identifiants des extensions supplémentaires, dans l'ordre de `LaunchOptions.extraExtensions`. */
+  readonly extraExtensionIds: readonly string[];
+  /** Ferme le navigateur, puis supprime le profil s'il a été créé pour cette session. Sans effet la seconde fois. */
   close(): Promise<void>;
+}
+
+export interface LaunchOptions {
+  /** Profil à réutiliser, conservé à la fermeture ; sans lui, un profil temporaire est créé puis supprimé. */
+  readonly profileDir?: string;
+  /** Dossiers d'extensions installées après l'extension testée. */
+  readonly extraExtensions?: readonly string[];
+}
+
+/** Profil temporaire isolé, créé dans le dossier temporaire du système ; seule sa méthode `remove` le supprime. */
+export interface TemporaryProfile {
+  readonly dir: string;
+  remove(): Promise<void>;
 }
 
 interface BrowserCandidate {
@@ -90,9 +109,15 @@ export async function installedBrowsers(): Promise<BrowserTarget[]> {
   return found;
 }
 
-export async function launchWithExtension(target: BrowserTarget, extensionDir: string): Promise<ExtensionSession> {
-  const profileDir = await mkdtemp(path.join(os.tmpdir(), `otp-vault-e2e-${target.id}-`));
-  const removeProfile = (): Promise<void> => rm(profileDir, { recursive: true, force: true });
+export async function temporaryProfile(target: BrowserTarget): Promise<TemporaryProfile> {
+  const dir = await mkdtemp(path.join(os.tmpdir(), `otp-vault-e2e-${target.id}-`));
+  return { dir, remove: () => rm(dir, { recursive: true, force: true }) };
+}
+
+export async function launchWithExtension(target: BrowserTarget, extensionDir: string, options: LaunchOptions = {}): Promise<ExtensionSession> {
+  // Un profil fourni par l'appelant lui appartient : la session ne le supprime jamais.
+  const profile: TemporaryProfile =
+    options.profileDir === undefined ? await temporaryProfile(target) : { dir: options.profileDir, remove: () => Promise.resolve() };
   let browser: Browser | undefined;
   try {
     browser = await puppeteer.launch({
@@ -100,22 +125,32 @@ export async function launchWithExtension(target: BrowserTarget, extensionDir: s
       headless: true,
       pipe: true,
       enableExtensions: true,
-      userDataDir: profileDir,
+      userDataDir: profile.dir,
       args: ['--enable-unsafe-extension-debugging', '--no-first-run', '--no-default-browser-check'],
     });
     const extensionId = await browser.installExtension(extensionDir);
+    const extraExtensionIds: string[] = [];
+    for (const extraDir of options.extraExtensions ?? []) {
+      extraExtensionIds.push(await browser.installExtension(extraDir));
+    }
     const launched = browser;
+    let closed = false;
     return {
       browser: launched,
       extensionId,
+      extraExtensionIds,
       close: async () => {
+        if (closed) {
+          return;
+        }
+        closed = true;
         await launched.close();
-        await removeProfile();
+        await profile.remove();
       },
     };
   } catch (error) {
     await browser?.close();
-    await removeProfile();
+    await profile.remove();
     throw error;
   }
 }

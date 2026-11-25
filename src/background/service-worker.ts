@@ -1,13 +1,64 @@
 /**
- * Service worker : racine de composition de l'extension (squelette de la phase 1).
+ * Service worker : point d'assemblage de l'extension et seul détenteur de la clé du coffre (ADR-0001, ADR-0010).
  *
- * Contraintes Manifest V3 appliquées dès maintenant (ADR-0001) :
+ * Contraintes Manifest V3 :
  * - écouteurs enregistrés au premier niveau et de façon synchrone, sinon ils sont perdus au réveil du worker ;
- * - aucun état en variable globale : le navigateur arrête le worker après ~30 s d'inactivité ;
- * - aucun écouteur externe (`onMessageExternal`, `onConnectExternal`).
+ * - aucun état en variable globale : le navigateur arrête le worker après environ 30 s d'inactivité, et tout l'état
+ *   vit dans chrome.storage ;
+ * - aucun écouteur externe (`onMessageExternal`, `onConnectExternal`) : seules les pages de l'extension écrivent ici.
  */
+import { argon2idKdf } from '../core/crypto/argon2id-kdf.ts';
+import { systemRandom } from '../core/crypto/random.ts';
+import { AutoLock } from '../core/vault/auto-lock.ts';
+import { VaultService } from '../core/vault/vault-service.ts';
+import { LOCK_ALARM, lockScheduler } from '../infrastructure/chrome-lock-scheduler.ts';
+import { activityStore, sessionKeyStore, settingsRepository, throttleRepository, vaultRepository } from '../infrastructure/chrome-storage.ts';
+import { systemClock } from '../infrastructure/system-clock.ts';
+import { createRouter } from '../messaging/router.ts';
+import { err } from '../shared/result.ts';
+
+const vault = new VaultService({
+  vaults: vaultRepository(chrome.storage.local),
+  session: sessionKeyStore(chrome.storage.session),
+  throttle: throttleRepository(chrome.storage.local),
+  kdf: argon2idKdf,
+  random: systemRandom,
+  clock: systemClock,
+});
+
+const autoLock = new AutoLock({
+  vault,
+  scheduler: lockScheduler(chrome.alarms),
+  activity: activityStore(chrome.storage.session),
+  settings: settingsRepository(chrome.storage.local),
+  clock: systemClock,
+});
+
+const route = createRouter({ vault, autoLock, extensionId: chrome.runtime.id });
+
+// La clé de session ne doit être lisible que par les contextes de l'extension : valeur par défaut, rendue explicite.
+void chrome.storage.session.setAccessLevel({ accessLevel: chrome.storage.AccessLevel.TRUSTED_CONTEXTS });
+
+chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse: (reply: unknown) => void) => {
+  void route(message, sender).then(sendResponse, () => {
+    sendResponse(err('erreur-interne'));
+  });
+  // Réponse asynchrone : le canal reste ouvert jusqu'à l'appel de sendResponse.
+  return true;
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === LOCK_ALARM) {
+    void autoLock.onAlarm();
+  }
+});
+
+chrome.idle.onStateChanged.addListener((state) => {
+  void autoLock.onIdleState(state);
+});
+
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
-    // Phase 6 : ouvrir la page d'accueil qui crée le coffre.
+    // Phase 6 : ouvrir la page de création du coffre.
   }
 });

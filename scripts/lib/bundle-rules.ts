@@ -33,6 +33,11 @@ const XML_NAMESPACE_REASON = 'Identifiant d\'espace de noms XML passé à create
 
 /** Exceptions documentées. Phase 6 : ajouter l'URL jsDelivr embarquée (inutilisée) par zxing-wasm (ADR-0003, ADR-0008). */
 export const ALLOWED_MATCHES: readonly AllowedMatch[] = [
+  {
+    ruleId: 'url-distante',
+    value: 'https://www.npmjs.com/package/hash-wasm',
+    reason: 'Lien de l\'en-tête de licence de hash-wasm, reporté en fin de fichier par esbuild : aucune requête réseau (ADR-0009).',
+  },
   { ruleId: 'url-distante', value: 'http://www.w3.org/2000/svg', reason: XML_NAMESPACE_REASON },
   { ruleId: 'url-distante', value: 'http://www.w3.org/1998/Math/MathML', reason: XML_NAMESPACE_REASON },
   { ruleId: 'url-distante', value: 'http://www.w3.org/1999/xhtml', reason: XML_NAMESPACE_REASON },

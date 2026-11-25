@@ -1,0 +1,6 @@
+{
+  "manifest_version": 3,
+  "name": "Sonde de messagerie (tests de bout en bout)",
+  "version": "1.0.0",
+  "description": "Extension de test : tente de joindre d'autres extensions par chrome.runtime. Jamais publiée."
+}

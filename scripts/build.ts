@@ -13,6 +13,9 @@ const DIST = path.join(ROOT, 'dist');
 const ENTRY_POINTS: Readonly<Record<string, string>> = {
   'service-worker': 'src/background/service-worker.ts',
   popup: 'src/ui/popup/main.tsx',
+  onboarding: 'src/ui/onboarding/main.tsx',
+  import: 'src/ui/import/main.tsx',
+  options: 'src/ui/options/main.tsx',
 };
 
 /** Fichiers copiés tels quels : chemin dans dist/ → source. */
@@ -20,6 +23,10 @@ const STATIC_FILES: Readonly<Record<string, string>> = {
   'manifest.json': 'src/manifest.json',
   'popup.html': 'src/ui/popup/popup.html',
   'popup.css': 'src/ui/popup/popup.css',
+  'onboarding.html': 'src/ui/onboarding/onboarding.html',
+  'import.html': 'src/ui/import/import.html',
+  'options.html': 'src/ui/options/options.html',
+  'page.css': 'src/ui/page.css',
 };
 
 const BUILD_OPTIONS: BuildOptions = {

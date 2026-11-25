@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Témoin de messagerie (tests de bout en bout)",
+  "version": "1.0.0",
+  "description": "Extension de test sans externally_connectable : toute extension peut la joindre. Jamais publiée.",
+  "background": {
+    "service_worker": "sw.js"
+  }
+}

@@ -14,6 +14,7 @@ Une ADR acceptée n'est pas réécrite : une nouvelle ADR la remplace et le sign
 | [0007](0007-conventions-du-domaine.md) | Conventions du domaine (`Result`, types nominaux, horloge en paramètre) et moteur OTP | Acceptée |
 | [0008](0008-import-google-authenticator.md) | Analyse des imports Google Authenticator : formats, limites, libellés, lots | Acceptée |
 | [0009](0009-coffre-chiffre.md) | Coffre chiffré : chaîne de clés, enveloppe, opérations, limitation des tentatives | Acceptée |
+| [0010](0010-service-worker-et-messagerie.md) | Service worker et messagerie : contrôles du routeur, droits des pages, verrouillage automatique | Acceptée |
 
 Les preuves chiffrées viennent de la phase 0 ([rapport](../phase-0/rapport.md) et [résultats automatisés](../phase-0/resultats-automatises.md))
 et des tests automatisés des phases suivantes, décrits dans chaque ADR.

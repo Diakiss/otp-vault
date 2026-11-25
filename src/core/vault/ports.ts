@@ -3,6 +3,7 @@
  * Toute valeur lue est `unknown` : elle vient d'un stockage que le domaine revalide à chaque fois.
  */
 import type { StoredEnvelope } from '../crypto/vault-envelope.ts';
+import type { VaultSettings } from './settings.ts';
 import type { ThrottleState } from './unlock-throttle.ts';
 
 /** Coffre chiffré, durable (chrome.storage.local) : `undefined` à la lecture s'il n'existe pas. */
@@ -29,4 +30,22 @@ export interface ThrottleRepository {
 /** Horloge : le domaine ne la lit jamais lui-même (ADR-0007). */
 export interface Clock {
   now(): number;
+}
+
+/** Alarme unique du verrouillage automatique (chrome.alarms). */
+export interface LockScheduler {
+  schedule(atMs: number): Promise<void>;
+  cancel(): Promise<void>;
+}
+
+/** Instant de la dernière action de l'utilisateur, en mémoire vive seulement (chrome.storage.session). */
+export interface ActivityStore {
+  load(): Promise<unknown>;
+  save(atMs: number): Promise<void>;
+}
+
+/** Réglages, durables (chrome.storage.local). */
+export interface SettingsRepository {
+  load(): Promise<unknown>;
+  save(settings: VaultSettings): Promise<void>;
 }

@@ -14,7 +14,7 @@
     "check:sources": "node scripts/check-sources.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "eslint --max-warnings=0 .",
-    "test": "node --test --experimental-test-coverage --test-coverage-include='scripts/lib/**' --test-coverage-include='src/core/**' --test-coverage-include='src/shared/**' --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 'tests/unit/**/*.test.ts'",
+    "test": "node --test --experimental-test-coverage --test-coverage-include='scripts/lib/**' --test-coverage-include='src/core/**' --test-coverage-include='src/shared/**' --test-coverage-include='src/messaging/**' --test-coverage-include='src/infrastructure/**' --test-coverage-lines=95 --test-coverage-branches=90 --test-coverage-functions=95 'tests/unit/**/*.test.ts'",
     "test:e2e": "npm run build && node --test --test-concurrency=1 'tests/e2e/**/*.e2e.ts'",
     "verify": "npm run typecheck && npm run check:sources && npm run lint && npm run test && npm run build && npm run check:bundle",
     "audit": "npm audit --audit-level=high",
