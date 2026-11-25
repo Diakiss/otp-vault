@@ -25,3 +25,13 @@ targetRules = ["generic-api-key"]
 paths = ['''(^|/)tests/unit/core/import/real-exports\.ts$''']
 regexTarget = "secret"
 regexes = ['''^faa505e933a0d12e90beea96c8c10836$''']
+
+# Clé AES-256 des cas de test 15 et 16 de la spécification GCM (ADR-0009) : vecteur de test public, publié par
+# McGrew et Viega et repris par OpenSSL ; elle ne protège aucune donnée. Même règle : valeur exacte.
+[[allowlists]]
+description = "Clé publique des vecteurs de test AES-GCM (ADR-0009)"
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''(^|/)tests/unit/core/crypto/vectors\.ts$''']
+regexTarget = "secret"
+regexes = ['''^feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308$''']

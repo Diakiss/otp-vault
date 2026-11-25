@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import fc from 'fast-check';
-import { decodeBase64 } from '../../../src/shared/base64.ts';
+import { decodeBase64, encodeBase64 } from '../../../src/shared/base64.ts';
 import { ascii } from '../support/bytes.ts';
 import { expectOk } from '../support/result.ts';
 
@@ -16,6 +16,24 @@ const RFC4648_BASE64_VECTORS = [
   ['foobar', 'Zm9vYmFy'],
 ] as const;
 const NEAR_BASE64_CHARS = Array.from('ABCDabcd0189+/=-_ ');
+
+describe('encodeBase64', () => {
+  it('suit les vecteurs de la RFC 4648 (§ 10)', () => {
+    for (const [plain, encoded] of RFC4648_BASE64_VECTORS) {
+      assert.equal(encodeBase64(ascii(plain)), encoded, plain);
+    }
+  });
+
+  it('écrit exactement ce qu\'écrit Buffer, et se relit à l\'identique', () => {
+    fc.assert(
+      fc.property(fc.uint8Array({ maxLength: 256 }), (bytes) => {
+        const encoded = encodeBase64(bytes);
+        assert.equal(encoded, Buffer.from(bytes).toString('base64'));
+        assert.deepEqual(expectOk(decodeBase64(encoded)), bytes);
+      }),
+    );
+  });
+});
 
 describe('decodeBase64', () => {
   it('suit les vecteurs de la RFC 4648 (§ 10)', () => {

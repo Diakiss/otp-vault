@@ -3,19 +3,19 @@
 Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
 Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
 
-> **État : phase 3 terminée (analyse des imports).** Le calcul des codes et la lecture des exports Google Authenticator
-> sont prêts et testés, mais pas encore branchés : l'extension se charge sans gérer aucun compte.
+> **État : phase 4 terminée (coffre chiffré).** Le calcul des codes, la lecture des exports Google Authenticator et le
+> coffre chiffré sont prêts et testés, mais pas encore branchés : l'extension se charge sans gérer aucun compte.
 > N'y importer aucun secret réel avant la fin de la phase 7 (durcissement).
 
 ## Sécurité en bref
 
-- Coffre chiffré (Argon2id + AES-256-GCM), clé uniquement en mémoire tant qu'il est déverrouillé : [ADR-0001](docs/adr/0001-architecture-coffre-service-worker.md), [ADR-0002](docs/adr/0002-derivation-de-cle-argon2id.md).
+- Coffre chiffré (Argon2id + AES-256-GCM), clé uniquement en mémoire tant qu'il est déverrouillé, modification de l'enveloppe détectée : [ADR-0001](docs/adr/0001-architecture-coffre-service-worker.md), [ADR-0002](docs/adr/0002-derivation-de-cle-argon2id.md), [ADR-0009](docs/adr/0009-coffre-chiffre.md).
 - Aucune requête réseau, aucun code distant, CSP stricte avec Trusted Types, messagerie externe fermée.
 - Aucune permission accordée pour l'instant ; les permissions validées (`storage`, `alarms`, `idle`) arriveront avec le code qui les utilise.
 - Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Imports lus par du code écrit à la main, borné et soumis au fuzzing ; libellés nettoyés contre l'usurpation visuelle : [ADR-0008](docs/adr/0008-import-google-authenticator.md).
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
-- Recherche de secrets par gitleaks, avant chaque commit et en CI. Deux exceptions, limitées à leur valeur exacte (`.gitleaks.toml`) : la clé publique du manifest, et la clé, publique elle aussi, du compte de démonstration des tests d'import.
+- Recherche de secrets par gitleaks, avant chaque commit et en CI. Exceptions limitées à leur valeur exacte (`.gitleaks.toml`) : la clé publique du manifest, et deux clés publiques de test (compte de démonstration de l'import, vecteurs AES-GCM).
 - Aucun caractère invisible ni d'inversion du sens d'écriture dans le dépôt (« Trojan Source ») : `npm run check:sources`.
 - Toutes les décisions : [registre des ADR](docs/adr/README.md).
 
@@ -62,8 +62,8 @@ empaquetée** → dossier `dist/`.
 ```
 src/          extension : manifest, service worker, interface (Preact)
   core/       domaine pur, sans API du navigateur ni horloge : calcul des codes (otp/), lecture des imports (import/),
-              puis chiffrement et coffre
-  shared/     types et codecs communs du domaine : Result, types nominaux, base64
+              chiffrement (crypto/) et coffre (vault/)
+  shared/     outils communs du domaine : Result, types nominaux, base64, octets sensibles, lecture stricte du JSON
 scripts/      construction, contrôles des fichiers livrés et des sources, génération de clé ; logique testable dans scripts/lib/
 tests/        unit/ (node:test), e2e/ (Puppeteer) et fixtures/ (données de test synthétiques)
 docs/         décisions d'architecture (adr/) et rapports de phases
