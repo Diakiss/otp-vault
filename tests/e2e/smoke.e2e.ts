@@ -10,18 +10,9 @@ import { after, before, describe, it } from 'node:test';
 import type { Page } from 'puppeteer-core';
 import { extensionIdFromPublicKey } from '../../scripts/lib/extension-id.ts';
 import { extensionServiceWorker, installedBrowsers, launchWithExtension, type ExtensionSession } from './support/browsers.ts';
+import { CSP_PROBE, describeThrown, evaluateUnderPageCsp } from './support/csp.ts';
 
 const DIST = path.resolve(import.meta.dirname, '..', '..', 'dist');
-
-/** Tente chaque action interdite par la CSP et Trusted Types (code exécuté dans la popup). */
-const CSP_PROBE = `(() => {
-  const attempt = (action) => { try { action(); return 'autorisé'; } catch { return 'bloqué'; } };
-  return {
-    eval: attempt(() => eval('1 + 1')),
-    newFunction: attempt(() => new Function('return 1')()),
-    innerHTML: attempt(() => { document.createElement('div').innerHTML = '<b>test</b>'; }),
-  };
-})()`;
 
 async function expectedExtensionId(): Promise<string> {
   const manifest: unknown = JSON.parse(await readFile(path.join(DIST, 'manifest.json'), 'utf8'));
@@ -30,36 +21,6 @@ async function expectedExtensionId(): Promise<string> {
     throw new Error('dist/manifest.json sans clé : lancer « npm run key:generate » puis « npm run build »');
   }
   return extensionIdFromPublicKey(key);
-}
-
-/** Une page peut lever n'importe quelle valeur : Puppeteer la transmet comme `unknown`. */
-function describeThrown(value: unknown): string {
-  if (value instanceof Error) {
-    return value.message;
-  }
-  return typeof value === 'string' ? value : JSON.stringify(value);
-}
-
-/**
- * Évalue une expression comme le ferait le code de la page. Par défaut, le protocole de débogage
- * (donc page.evaluate) exempte eval de la CSP (`allowUnsafeEvalBlockedByCSP: true`) pour que la console
- * DevTools reste utilisable : un test de CSP qui passerait par page.evaluate ne mesurerait rien.
- */
-async function evaluateUnderPageCsp(page: Page, expression: string): Promise<unknown> {
-  const session = await page.createCDPSession();
-  try {
-    const { result, exceptionDetails } = await session.send('Runtime.evaluate', {
-      expression,
-      returnByValue: true,
-      allowUnsafeEvalBlockedByCSP: false,
-    });
-    if (exceptionDetails !== undefined) {
-      throw new Error(`Évaluation impossible dans la page : ${exceptionDetails.text}`);
-    }
-    return result.value;
-  } finally {
-    await session.detach();
-  }
 }
 
 async function openPopup(session: ExtensionSession, errors?: string[]): Promise<Page> {

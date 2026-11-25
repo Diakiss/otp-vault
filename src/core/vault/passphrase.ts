@@ -11,18 +11,37 @@ const LONE_SURROGATE = /\p{Cs}/u;
 
 export type PassphraseError = 'phrase-trop-courte' | 'phrase-trop-longue' | 'phrase-invalide';
 
-/** Octets UTF-8 de la phrase, à effacer après usage. Les espaces comptent : la phrase n'est jamais rognée. */
-export function encodePassphrase(text: string): Result<Uint8Array<ArrayBuffer>, PassphraseError> {
+/** Caractères d'un texte déjà en forme NFC : un émoji compte pour un, pas pour deux unités UTF-16. */
+function characterCount(normalized: string): number {
+  return Array.from(normalized).length;
+}
+
+/** Nombre de caractères de la phrase, une fois en forme NFC. */
+export function passphraseLength(text: string): number {
+  return characterCount(text.normalize('NFC'));
+}
+
+/**
+ * Règles de la phrase de passe, sans l'encoder : la page de création du coffre s'en sert pour un retour immédiat
+ * (ADR-0011), le service worker les réapplique. Renvoie la phrase en forme NFC.
+ */
+export function checkPassphrase(text: string): Result<string, PassphraseError> {
   if (LONE_SURROGATE.test(text)) {
     return err('phrase-invalide');
   }
   const normalized = text.normalize('NFC');
-  const length = Array.from(normalized).length;
+  const length = characterCount(normalized);
   if (length < MIN_PASSPHRASE_LENGTH) {
     return err('phrase-trop-courte');
   }
   if (length > MAX_PASSPHRASE_LENGTH) {
     return err('phrase-trop-longue');
   }
-  return ok(new TextEncoder().encode(normalized));
+  return ok(normalized);
+}
+
+/** Octets UTF-8 de la phrase, à effacer après usage. Les espaces comptent : la phrase n'est jamais rognée. */
+export function encodePassphrase(text: string): Result<Uint8Array<ArrayBuffer>, PassphraseError> {
+  const checked = checkPassphrase(text);
+  return checked.ok ? ok(new TextEncoder().encode(checked.value)) : checked;
 }

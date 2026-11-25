@@ -1,8 +1,4 @@
-import { render } from 'preact';
+import { mount } from '../components/mount.ts';
 import { App } from './App.tsx';
 
-const root = document.getElementById('app');
-if (root === null) {
-  throw new Error('Élément #app introuvable dans popup.html');
-}
-render(<App />, root);
+mount(<App />, 'popup.html');

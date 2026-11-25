@@ -23,6 +23,7 @@ const STATIC_FILES: Readonly<Record<string, string>> = {
   'manifest.json': 'src/manifest.json',
   'popup.html': 'src/ui/popup/popup.html',
   'popup.css': 'src/ui/popup/popup.css',
+  'theme.css': 'src/ui/theme.css',
   'onboarding.html': 'src/ui/onboarding/onboarding.html',
   'import.html': 'src/ui/import/import.html',
   'options.html': 'src/ui/options/options.html',

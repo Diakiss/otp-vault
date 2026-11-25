@@ -6,6 +6,10 @@ import type { SettingsError, VaultSettings } from '../core/vault/settings.ts';
 import type { AccountCode, ImportSummary, VaultError, VaultStatus } from '../core/vault/vault-service.ts';
 import type { Result } from '../shared/result.ts';
 
+/** Types que les pages manipulent, sans importer le domaine du coffre (frontière de l'interface, ADR-0010). */
+export type { AccountCode, ImportSummary, VaultStatus } from '../core/vault/vault-service.ts';
+export type { VaultSettings } from '../core/vault/settings.ts';
+
 /** Compte à importer, tel que la page d'import l'envoie ; le service worker le revalide entièrement. */
 export interface ImportedAccountDto {
   readonly issuer: string;

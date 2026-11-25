@@ -26,12 +26,12 @@ const ALL_PAGES = ['popup', 'onboarding', 'import', 'options'] as const satisfie
 const coversAllKinds: [Exclude<RequestKind, (typeof ALL_KINDS)[number]>] extends [never] ? true : never = true;
 const coversAllPages: [Exclude<ExtensionPage, (typeof ALL_PAGES)[number]>] extends [never] ? true : never = true;
 
-/** Table des droits de l'ADR-0010, recopiée exprès : tout changement des droits doit passer par ce test. */
+/** Table des droits de l'ADR-0010, revue par l'ADR-0011, recopiée exprès : tout changement des droits doit passer par ce test. */
 const EXPECTED: Readonly<Record<ExtensionPage, readonly RequestKind[]>> = {
-  popup: ['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete'],
+  popup: ['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete', 'settings/get'],
   onboarding: ['vault/status', 'vault/create'],
   import: ['vault/status', 'accounts/import'],
-  options: ['vault/status', 'vault/lock', 'vault/change-passphrase', 'vault/erase', 'settings/get', 'settings/update', 'accounts/delete'],
+  options: ['vault/status', 'vault/lock', 'vault/change-passphrase', 'vault/erase', 'settings/get', 'settings/update'],
 };
 
 function fromPage(path: string, overrides: SenderLike = {}): SenderLike {
@@ -83,7 +83,7 @@ describe('pageOf', () => {
 });
 
 describe('isAllowed', () => {
-  it('suit exactement la table des droits de l\'ADR-0010', () => {
+  it('suit exactement la table des droits des ADR-0010 et 0011', () => {
     assert.equal(coversAllKinds, true);
     assert.equal(coversAllPages, true);
     assert.deepEqual(Object.keys(PERMISSIONS).sort(), [...ALL_PAGES].sort());

@@ -1,36 +1,156 @@
-:root {
-  color-scheme: light dark;
-  --bg: #fbfbf9;
-  --fg: #1d1d1b;
-  --muted: #62625c;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #181817;
-    --fg: #ececea;
-    --muted: #a3a39d;
-  }
-}
-
+/* Popup (ADR-0011) : largeur fixe, liste des codes défilante. */
 body {
-  margin: 0;
-  width: 320px;
-  background: var(--bg);
-  color: var(--fg);
+  width: 340px;
 }
 
 .popup {
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
 }
 
-.popup h1 {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
+.popup__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.popup p {
+.popup__header h1 {
+  font-size: 1.05rem;
+}
+
+.popup__footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.search {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+}
+
+.accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 380px;
   margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.account--selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.account__copy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account__issuer,
+.account__name {
+  grid-column: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account__issuer {
+  font-weight: 600;
+}
+
+.account__name {
   color: var(--muted);
+  font-size: 0.9em;
+}
+
+.account__code {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.account--expiring .account__code {
+  color: var(--danger);
+}
+
+.account__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.account__timer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.account__timer progress {
+  flex: 1;
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--border);
+  appearance: none;
+}
+
+.account__timer progress::-webkit-progress-bar {
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.account__timer progress::-webkit-progress-value {
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.account--expiring .account__timer progress::-webkit-progress-value {
+  background: var(--danger);
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9em;
 }

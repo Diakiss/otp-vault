@@ -9,16 +9,13 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import type { Page } from 'puppeteer-core';
 import { createTotpParameters, type TotpParameters } from '../../src/core/otp/otp-parameters.ts';
 import { generateTotp } from '../../src/core/otp/totp.ts';
 import type { AccountCode } from '../../src/core/vault/vault-service.ts';
-import { LOCK_ALARM } from '../../src/infrastructure/chrome-lock-scheduler.ts';
-import { createVaultClient, type SendMessage, type VaultClient } from '../../src/messaging/client.ts';
 import type { ImportedAccountDto } from '../../src/messaging/protocol.ts';
-import type { ExtensionPage } from '../../src/messaging/sender-policy.ts';
 import { isUnknownArray } from '../../src/shared/guards.ts';
 import { expectOk } from '../unit/support/result.ts';
+import { ACCOUNTS } from './support/accounts.ts';
 import {
   extensionServiceWorker,
   installedBrowsers,
@@ -27,35 +24,14 @@ import {
   type ExtensionSession,
   type TemporaryProfile,
 } from './support/browsers.ts';
+import { assertLockAlarm, lockAlarm, withExtensionPage } from './support/extension-pages.ts';
 
 const DIST = path.resolve(import.meta.dirname, '..', '..', 'dist');
 const PROBE_EXTENSION = path.join(import.meta.dirname, 'fixtures', 'probe-extension');
 const CONTROL_EXTENSION = path.join(import.meta.dirname, 'fixtures', 'control-extension');
 const PASSPHRASE = 'cheval correct pile agrafe';
-const LOCK_DELAY_MS = 5 * 60_000;
-/** Marge autour de l'échéance attendue de l'alarme, pour l'arrondi éventuel du navigateur. */
-const ALARM_TOLERANCE_MS = 1_000;
 /** Délai laissé au navigateur pour terminer le service worker arrêté. */
 const WORKER_STOP_SETTLE_MS = 1_000;
-
-/** Secrets des vecteurs de la RFC 6238 : publics, jamais de vrais comptes. */
-const ALICE: ImportedAccountDto = {
-  issuer: 'Exemple',
-  account: 'alice@example.com',
-  secret: Buffer.from('12345678901234567890').toString('base64'),
-  algorithm: 'SHA-1',
-  digits: 6,
-  periodSeconds: 30,
-};
-const BOB: ImportedAccountDto = {
-  issuer: 'Banque',
-  account: 'bob',
-  secret: Buffer.from('12345678901234567890123456789012').toString('base64'),
-  algorithm: 'SHA-256',
-  digits: 8,
-  periodSeconds: 60,
-};
-const ACCOUNTS: readonly ImportedAccountDto[] = [ALICE, BOB];
 
 /** Ce qu'expose la page de la sonde (fixtures/probe-extension/probe.js). */
 interface ProbeWindow {
@@ -66,25 +42,6 @@ interface ContactAttempt {
   readonly channel: string;
   readonly reached: boolean;
   readonly detail: string;
-}
-
-interface ExtensionPageHandle {
-  readonly page: Page;
-  /** Envoi brut, pour les messages que le client typé ne permet pas d'écrire. */
-  readonly send: SendMessage;
-  readonly client: VaultClient;
-}
-
-/** Ouvre une page de l'extension ; ses messages partent de cette page, comme ceux de l'interface. */
-async function withExtensionPage(session: ExtensionSession, name: ExtensionPage, use: (handle: ExtensionPageHandle) => Promise<void>): Promise<void> {
-  const page = await session.browser.newPage();
-  try {
-    await page.goto(`chrome-extension://${session.extensionId}/${name}.html`, { waitUntil: 'load' });
-    const send: SendMessage = (message) => page.evaluate((payload) => chrome.runtime.sendMessage<unknown, unknown>(payload), message);
-    await use({ page, send, client: createVaultClient(send) });
-  } finally {
-    await page.close();
-  }
 }
 
 function isContactAttempt(value: unknown): value is ContactAttempt {
@@ -147,21 +104,6 @@ async function assertCodes(codes: readonly AccountCode[]): Promise<void> {
   }
   const exposed = JSON.stringify(codes);
   assert.ok(ACCOUNTS.every(({ secret }) => !exposed.includes(secret)), 'Aucun secret ne sort du service worker.');
-}
-
-async function lockAlarm(session: ExtensionSession): Promise<chrome.alarms.Alarm | undefined> {
-  const worker = await extensionServiceWorker(session.browser, session.extensionId);
-  return worker.evaluate((name) => chrome.alarms.get(name), LOCK_ALARM);
-}
-
-/** L'alarme du verrouillage automatique doit tomber cinq minutes après l'action envoyée entre `sentAt` et `repliedAt`. */
-async function assertLockAlarm(session: ExtensionSession, sentAt: number, repliedAt: number): Promise<void> {
-  const alarm = await lockAlarm(session);
-  assert.ok(alarm, 'Alarme du verrouillage automatique absente');
-  assert.ok(
-    alarm.scheduledTime >= sentAt + LOCK_DELAY_MS - ALARM_TOLERANCE_MS && alarm.scheduledTime <= repliedAt + LOCK_DELAY_MS + ALARM_TOLERANCE_MS,
-    `Échéance inattendue : ${alarm.scheduledTime - sentAt} ms après l'action`,
-  );
 }
 
 const browsers = await installedBrowsers();

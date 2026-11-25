@@ -1,4 +1,4 @@
 import { mount } from '../components/mount.ts';
-import { PendingPage } from '../components/PendingPage.tsx';
+import { OptionsView } from './OptionsView.tsx';
 
-mount(<PendingPage title="Options" />, 'options.html');
+mount(<OptionsView />, 'options.html');

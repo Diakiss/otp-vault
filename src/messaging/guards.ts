@@ -6,7 +6,7 @@
 import { MAX_ACCOUNTS } from '../core/vault/vault-payload.ts';
 import { isRecordWithKeys, isUnknownArray } from '../shared/guards.ts';
 import { err, ok, type Result } from '../shared/result.ts';
-import type { ImportedAccountDto, VaultRequest } from './protocol.ts';
+import type { ImportedAccountDto, VaultRequest, VaultSettings } from './protocol.ts';
 
 /** Bornes larges, qui écartent seulement les messages démesurés : les règles du domaine restent les vraies. */
 const MAX_PASSPHRASE_CHARS = 4096;
@@ -57,13 +57,26 @@ function toRequest(value: unknown): VaultRequest | undefined {
       return typeof id === 'string' && ACCOUNT_ID.test(id) ? { kind, id } : undefined;
     }
     case 'settings/update': {
-      const settings = isRecordWithKeys(value, ['kind', 'settings']) ? value['settings'] : undefined;
-      const minutes = isRecordWithKeys(settings, ['inactivityMinutes']) ? settings['inactivityMinutes'] : undefined;
-      return typeof minutes === 'number' ? { kind, settings: { inactivityMinutes: minutes } } : undefined;
+      const settings = toSettings(isRecordWithKeys(value, ['kind', 'settings']) ? value['settings'] : undefined);
+      return settings === undefined ? undefined : { kind, settings };
     }
     default:
       return undefined;
   }
+}
+
+/** Réglages envoyés par la page d'options : délai seul, ou délai et masquage des codes (ADR-0011). */
+function toSettings(value: unknown): VaultSettings | undefined {
+  if (isRecordWithKeys(value, ['inactivityMinutes'])) {
+    const minutes = value['inactivityMinutes'];
+    return typeof minutes === 'number' ? { inactivityMinutes: minutes } : undefined;
+  }
+  if (isRecordWithKeys(value, ['hideCodes', 'inactivityMinutes'])) {
+    const minutes = value['inactivityMinutes'];
+    const hideCodes = value['hideCodes'];
+    return typeof minutes === 'number' && typeof hideCodes === 'boolean' ? { inactivityMinutes: minutes, hideCodes } : undefined;
+  }
+  return undefined;
 }
 
 function toImportRequest(value: object): VaultRequest | undefined {

@@ -18,6 +18,13 @@
     "page": "options.html",
     "open_in_tab": true
   },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      }
+    }
+  },
   "permissions": ["storage", "alarms", "idle"],
   "externally_connectable": {
     "ids": []

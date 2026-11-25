@@ -21,12 +21,15 @@ const PAGES: ReadonlyMap<string, ExtensionPage> = new Map([
   ['/options.html', 'options'],
 ]);
 
-/** Actions permises à chaque page (ADR-0010). */
+/**
+ * Actions permises à chaque page (ADR-0010, revues par l'ADR-0011) : la popup lit les réglages pour masquer les
+ * codes ; la suppression d'un compte se fait dans la popup, seule page qui en connaît la liste.
+ */
 export const PERMISSIONS: Readonly<Record<ExtensionPage, ReadonlySet<RequestKind>>> = {
-  popup: new Set(['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete']),
+  popup: new Set(['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete', 'settings/get']),
   onboarding: new Set(['vault/status', 'vault/create']),
   import: new Set(['vault/status', 'accounts/import']),
-  options: new Set(['vault/status', 'vault/lock', 'vault/change-passphrase', 'vault/erase', 'settings/get', 'settings/update', 'accounts/delete']),
+  options: new Set(['vault/status', 'vault/lock', 'vault/change-passphrase', 'vault/erase', 'settings/get', 'settings/update']),
 };
 
 function extensionOrigin(extensionId: string): string {

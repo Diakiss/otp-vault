@@ -57,8 +57,9 @@ chrome.idle.onStateChanged.addListener((state) => {
   void autoLock.onIdleState(state);
 });
 
+// Première installation : la page d'accueil explique le compromis et crée le coffre (ADR-0011).
 chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === 'install') {
-    // Phase 6 : ouvrir la page de création du coffre.
+    void chrome.tabs.create({ url: chrome.runtime.getURL('onboarding.html') });
   }
 });

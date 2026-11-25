@@ -1,37 +1,54 @@
-:root {
-  color-scheme: light dark;
-  --bg: #fbfbf9;
-  --fg: #1d1d1b;
-  --muted: #62625c;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #181817;
-    --fg: #ececea;
-    --muted: #a3a39d;
-  }
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-}
-
+/* Pages ouvertes dans un onglet : accueil, import, options (ADR-0011). */
 .page {
-  max-width: 640px;
-  margin: 48px auto;
-  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 680px;
+  margin: 40px auto;
+  padding: 0 24px 48px;
 }
 
 .page h1 {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
+  font-size: 1.6rem;
 }
 
-.page p {
+.page h2 {
+  font-size: 1.15rem;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.section--danger {
+  border-color: var(--danger);
+}
+
+.callout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin: 0;
-  color: var(--muted);
+  padding-left: 20px;
+}
+
+.field input[type='number'] {
+  flex: none;
+  max-width: 120px;
 }

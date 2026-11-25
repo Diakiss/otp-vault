@@ -1,4 +1,4 @@
 import { mount } from '../components/mount.ts';
-import { PendingPage } from '../components/PendingPage.tsx';
+import { CreateVaultView } from './CreateVaultView.tsx';
 
-mount(<PendingPage title="Créer le coffre" />, 'onboarding.html');
+mount(<CreateVaultView />, 'onboarding.html');
