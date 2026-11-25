@@ -35,6 +35,16 @@ export interface LaunchOptions {
   readonly profileDir?: string;
   /** Dossiers d'extensions installées après l'extension testée. */
   readonly extraExtensions?: readonly string[];
+  /** Options de ligne de commande ajoutées, par exemple pour la caméra simulée (`cameraArgs`). */
+  readonly extraArgs?: readonly string[];
+}
+
+/**
+ * Caméra simulée de Chrome : la vidéo .y4m donnée tient lieu de webcam, et l'autorisation d'accès est accordée sans
+ * invite. Valable dans Chrome comme dans Brave.
+ */
+export function cameraArgs(videoFile: string): readonly string[] {
+  return ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${videoFile}`];
 }
 
 /** Profil temporaire isolé, créé dans le dossier temporaire du système ; seule sa méthode `remove` le supprime. */
@@ -126,7 +136,7 @@ export async function launchWithExtension(target: BrowserTarget, extensionDir: s
       pipe: true,
       enableExtensions: true,
       userDataDir: profile.dir,
-      args: ['--enable-unsafe-extension-debugging', '--no-first-run', '--no-default-browser-check'],
+      args: ['--enable-unsafe-extension-debugging', '--no-first-run', '--no-default-browser-check', ...(options.extraArgs ?? [])],
     });
     const extensionId = await browser.installExtension(extensionDir);
     const extraExtensionIds: string[] = [];

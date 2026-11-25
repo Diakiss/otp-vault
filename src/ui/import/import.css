@@ -1,0 +1,53 @@
+/* Assistant d'import (ADR-0012) : vidéo de la caméra avec son cadre de visée, tableaux de l'aperçu. */
+.camera {
+  position: relative;
+  max-width: 640px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #000000;
+  aspect-ratio: 16 / 9;
+}
+
+.camera__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera__frame {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  height: 80%;
+  border: 3px dashed rgb(255 255 255 / 85%);
+  border-radius: 12px;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.table--refused td:last-child {
+  color: var(--danger);
+}

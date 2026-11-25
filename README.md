@@ -3,9 +3,9 @@
 Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
 Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
 
-> **État : phase 6a terminée (pages du coffre).** Le coffre se crée, s'ouvre et se règle depuis ses vraies pages :
-> accueil, popup des codes et options. L'assistant d'import arrive en phase 6b ; sa page est encore provisoire.
-> N'y importer aucun secret réel avant la fin de la phase 7 (durcissement).
+> **État : phase 6 terminée (interfaces).** Toutes les pages sont prêtes : accueil, popup des codes, options et
+> assistant d'import (caméra, image ou lien collé). Reste la phase 7 : durcissement, revue de sécurité et guide.
+> N'y importer aucun secret réel avant la fin de la phase 7.
 
 ## Sécurité en bref
 
@@ -14,6 +14,7 @@ Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké loc
 - Seules les pages de l'extension joignent le service worker, chacune limitée à ses actions, et chaque message est validé ; verrouillage après 5 min d'inactivité ou quand la session de l'ordinateur se verrouille : [ADR-0010](docs/adr/0010-service-worker-et-messagerie.md).
 - Permissions limitées à `storage`, `alarms` et `idle`, sans aucun accès aux sites web.
 - Interface : les pages ne voient que les codes, jamais un secret, et peuvent les masquer ; la phrase de passe n'y reste pas après usage : [ADR-0011](docs/adr/0011-interfaces.md).
+- Import : QR lus en mémoire par zxing-wasm, servi par l'extension elle-même, sans aucune requête réseau ; aucune image conservée, caméra éteinte dès la lecture finie : [ADR-0012](docs/adr/0012-assistant-d-import.md).
 - Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Imports lus par du code écrit à la main, borné et soumis au fuzzing ; libellés nettoyés contre l'usurpation visuelle : [ADR-0008](docs/adr/0008-import-google-authenticator.md).
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
@@ -64,7 +65,7 @@ par l'icône de l'extension ou par `Alt+Shift+O`.
 
 ```
 src/          extension : manifest, service worker (background/), interface Preact (ui/ : textes, composants,
-              accueil, popup, options)
+              accueil, popup, options, assistant d'import)
   core/       domaine pur, sans API du navigateur ni horloge : calcul des codes (otp/), lecture des imports (import/),
               chiffrement (crypto/), coffre et verrouillage automatique (vault/)
   infrastructure/  adaptateurs des API chrome.* : stockage, alarmes, horloge du système
@@ -72,7 +73,7 @@ src/          extension : manifest, service worker (background/), interface Prea
   shared/     outils communs du domaine : Result, types nominaux, base64, octets sensibles, lecture stricte du JSON
 scripts/      construction, contrôles des fichiers livrés et des sources, génération de clé ; logique testable dans scripts/lib/
 tests/        unit/ (node:test), e2e/ (Puppeteer ; extensions sonde et témoin dans e2e/fixtures/, calcul TOTP
-              de référence dans e2e/support/) et fixtures/ (données de test synthétiques)
+              de référence dans e2e/support/) et fixtures/ (exports synthétiques, images de QR générées)
 docs/         décisions d'architecture (adr/) et rapports de phases
 spikes/       bancs d'essai jetables de la phase 0
 ```

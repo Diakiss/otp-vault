@@ -2,9 +2,13 @@
  * Construit l'extension dans dist/ avec esbuild (ADR-0006).
  * Usage : node scripts/build.ts [--watch]
  */
-import { copyFile, mkdir, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { context, type BuildOptions } from 'esbuild';
+import { ZXING_WASM_SHA256, ZXING_WASM_VERSION } from 'zxing-wasm/reader';
+import { ZXING_READER_WASM } from '../src/ui/import/zxing-asset.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -26,6 +30,7 @@ const STATIC_FILES: Readonly<Record<string, string>> = {
   'theme.css': 'src/ui/theme.css',
   'onboarding.html': 'src/ui/onboarding/onboarding.html',
   'import.html': 'src/ui/import/import.html',
+  'import.css': 'src/ui/import/import.css',
   'options.html': 'src/ui/options/options.html',
   'page.css': 'src/ui/page.css',
 };
@@ -48,10 +53,27 @@ const BUILD_OPTIONS: BuildOptions = {
   logLevel: 'warning',
 };
 
+/**
+ * Module WebAssembly du lecteur de QR (ADR-0003, ADR-0012) : servi par l'extension elle-même, jamais téléchargé.
+ * Son chemin vient des exports du paquet, pas d'un chemin écrit en dur dans node_modules.
+ */
+const ZXING_READER_SOURCE = fileURLToPath(import.meta.resolve('zxing-wasm/reader/zxing_reader.wasm'));
+
 async function copyStaticFiles(): Promise<void> {
-  await Promise.all(
-    Object.entries(STATIC_FILES).map(([target, source]) => copyFile(path.join(ROOT, source), path.join(DIST, target))),
-  );
+  await Promise.all([
+    ...Object.entries(STATIC_FILES).map(([target, source]) => copyFile(path.join(ROOT, source), path.join(DIST, target))),
+    copyFile(ZXING_READER_SOURCE, path.join(DIST, ZXING_READER_WASM)),
+  ]);
+}
+
+/** Le .wasm copié doit être exactement celui que le code JavaScript de zxing-wasm attend (empreinte publiée). */
+async function checkZxingWasm(): Promise<void> {
+  const digest = createHash('sha256')
+    .update(await readFile(path.join(DIST, ZXING_READER_WASM)))
+    .digest('hex');
+  if (digest !== ZXING_WASM_SHA256) {
+    throw new Error(`${ZXING_READER_WASM} ne correspond pas à zxing-wasm ${ZXING_WASM_VERSION} (empreinte ${digest})`);
+  }
 }
 
 async function main(): Promise<void> {
@@ -59,6 +81,7 @@ async function main(): Promise<void> {
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
   await copyStaticFiles();
+  await checkZxingWasm();
   const builder = await context(BUILD_OPTIONS);
   if (watch) {
     await builder.watch();

@@ -21,3 +21,11 @@ export function goTo(page: TabPage): void {
 export function openOptions(): Promise<void> {
   return chrome.runtime.openOptionsPage();
 }
+
+/** Ferme l'onglet de la page : `chrome.tabs.remove` ne demande aucune permission. */
+export async function closeCurrentTab(): Promise<void> {
+  const tab = await chrome.tabs.getCurrent();
+  if (tab?.id !== undefined) {
+    await chrome.tabs.remove(tab.id);
+  }
+}

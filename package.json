@@ -23,7 +23,8 @@
   },
   "dependencies": {
     "hash-wasm": "4.13.0",
-    "preact": "11.2.0"
+    "preact": "11.2.0",
+    "zxing-wasm": "3.1.6"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

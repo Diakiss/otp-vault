@@ -8,14 +8,22 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import type { Page } from 'puppeteer-core';
-import type { ExtensionPage } from '../../src/messaging/sender-policy.ts';
 import { expectOk } from '../unit/support/result.ts';
 import { ACCOUNTS, ALICE, BOB } from './support/accounts.ts';
 import { installedBrowsers, launchWithExtension, temporaryProfile, type ExtensionSession, type TemporaryProfile } from './support/browsers.ts';
-import { CSP_PROBE, describeThrown, evaluateUnderPageCsp } from './support/csp.ts';
+import { CSP_PROBE, evaluateUnderPageCsp } from './support/csp.ts';
 import { assertLockAlarm, extensionPageUrl, lockAlarm, messagesFrom, withExtensionPage } from './support/extension-pages.ts';
 import { referenceCode, referenceCodesBetween } from './support/totp-oracle.ts';
+import {
+  assertShownCodes,
+  clipboardText,
+  isDisabled,
+  shownAccounts,
+  waitForAccountCount,
+  waitForClose,
+  waitForText,
+  withPage,
+} from './support/ui-pages.ts';
 
 const DIST = path.resolve(import.meta.dirname, '..', '..', 'dist');
 const PASSPHRASE = 'cheval correct pile agrafe';
@@ -27,101 +35,6 @@ const DERIVATION_TIMEOUT_MS = 20_000;
 const REFRESH_TIMEOUT_MS = 40_000;
 /** Bouton du formulaire de changement de phrase de passe, dont le titre porte le même texte. */
 const CHANGE_SUBMIT = 'form[aria-labelledby="phrase-titre"] button[type="submit"]';
-
-interface ShownAccount {
-  readonly id: string;
-  readonly issuer: string;
-  readonly name: string;
-  /** Code sans espaces, tel qu'affiché (chiffres ou points de masquage). */
-  readonly code: string;
-  readonly selected: boolean;
-}
-
-/** Ouvre une page de l'extension et relève toute erreur : exception non rattrapée ou erreur de la console. */
-async function openPage(session: ExtensionSession, name: ExtensionPage, errors: string[]): Promise<Page> {
-  const page = await session.browser.newPage();
-  page.on('pageerror', (error) => {
-    errors.push(`${name} : ${describeThrown(error)}`);
-  });
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      errors.push(`${name} : ${message.text()}`);
-    }
-  });
-  await page.goto(extensionPageUrl(session, name), { waitUntil: 'load' });
-  return page;
-}
-
-async function withPage(session: ExtensionSession, name: ExtensionPage, errors: string[], use: (page: Page) => Promise<void>): Promise<void> {
-  const page = await openPage(session, name, errors);
-  try {
-    await use(page);
-  } finally {
-    // La popup se ferme d'elle-même après avoir ouvert une autre page.
-    if (!page.isClosed()) {
-      await page.close();
-    }
-  }
-}
-
-/** Vrai si la page se ferme d'elle-même avant le délai. */
-async function waitForClose(page: Page, timeoutMs: number): Promise<boolean> {
-  if (page.isClosed()) {
-    return true;
-  }
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      resolve(page.isClosed());
-    }, timeoutMs);
-    page.once('close', () => {
-      clearTimeout(timer);
-      resolve(true);
-    });
-  });
-}
-
-async function waitForText(page: Page, selector: string, expected: string): Promise<void> {
-  await page.waitForFunction((target, text) => document.querySelector(target)?.textContent === text, { timeout: 10_000 }, selector, expected);
-}
-
-async function isDisabled(page: Page, selector: string): Promise<boolean> {
-  return page.$eval(selector, (element) => element instanceof HTMLButtonElement && element.disabled);
-}
-
-async function waitForAccountCount(page: Page, count: number): Promise<void> {
-  await page.waitForFunction((expected) => document.querySelectorAll('.account').length === expected, { timeout: 10_000 }, count);
-}
-
-async function shownAccounts(page: Page): Promise<ShownAccount[]> {
-  return page.$$eval('.account', (items) =>
-    items.map((item) => ({
-      id: item.getAttribute('data-account-id') ?? '',
-      issuer: item.querySelector('.account__issuer')?.textContent ?? '',
-      name: item.querySelector('.account__name')?.textContent ?? '',
-      code: (item.querySelector('.account__code')?.textContent ?? '').replaceAll(' ', ''),
-      selected: item.classList.contains('account--selected'),
-    })),
-  );
-}
-
-async function clipboardText(page: Page): Promise<string> {
-  return page.evaluate(() => navigator.clipboard.readText());
-}
-
-/** Les codes affichés doivent être ceux du calcul de référence, pour l'instant de la lecture. */
-async function assertShownCodes(page: Page, expected: readonly (typeof ALICE)[]): Promise<void> {
-  const readFrom = Date.now() - 2_000;
-  const shown = await shownAccounts(page);
-  const readTo = Date.now();
-  assert.deepEqual(
-    shown.map(({ issuer, name }) => [issuer, name]),
-    expected.map(({ issuer, account }) => [issuer, account]),
-  );
-  for (const [index, account] of expected.entries()) {
-    const code = shown[index]?.code ?? '';
-    assert.ok(referenceCodesBetween(account, readFrom, readTo).has(code), `${account.issuer} : code affiché ${code}`);
-  }
-}
 
 const browsers = await installedBrowsers();
 

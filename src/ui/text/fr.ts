@@ -9,6 +9,10 @@ import {
   MIN_PASSPHRASE_LENGTH,
 } from '../../messaging/page-rules.ts';
 
+/** Comptes à ne jamais importer (plan initial, § 0) : rappelés à l'accueil et dans l'assistant d'import. */
+const KEEP_ON_PHONE =
+  'Gardez sur votre téléphone vos comptes les plus importants : messagerie principale, compte Google, gestionnaire de mots de passe, banque.';
+
 /** Mot à taper pour confirmer l'effacement du coffre (ADR-0010 : aucune phrase de passe n'est demandée). */
 export const ERASE_WORD = 'EFFACER';
 
@@ -45,8 +49,7 @@ export const TEXT = {
       'OTP Vault calcule sur cet ordinateur, sans connexion, les codes des comptes importés depuis Google Authenticator. Ils sont gardés dans un coffre chiffré par votre phrase de passe.',
     riskTitle: 'Avant de commencer',
     risk: 'Vos codes de double authentification seront sur le même ordinateur que vos mots de passe : un logiciel malveillant actif sur cet ordinateur pourrait obtenir les deux.',
-    keepOnPhone:
-      'Gardez sur votre téléphone vos comptes les plus importants : messagerie principale, compte Google, gestionnaire de mots de passe, banque.',
+    keepOnPhone: KEEP_ON_PHONE,
     adviceTitle: 'Votre phrase de passe',
     advice: [
       `Au moins ${MIN_PASSPHRASE_LENGTH} caractères : une phrase de cinq mots est idéale.`,
@@ -114,5 +117,61 @@ export const TEXT = {
     eraseLabel: `Pour confirmer, tapez ${ERASE_WORD}`,
     eraseSubmit: 'Effacer définitivement',
     erased: 'Coffre effacé.',
+  },
+  import: {
+    title: 'Importer des comptes',
+    intro:
+      'Dans Google Authenticator : menu, Transférer des comptes, puis Exporter des comptes. Le téléphone affiche alors un ou plusieurs QR codes, à lire ici.',
+    privacyTitle: 'À l\'abri des regards',
+    privacy:
+      'Ces QR codes contiennent vos secrets en clair. Faites l\'export seul, loin des caméras et de tout partage d\'écran, et n\'en gardez aucune photo.',
+    keepOnPhone: KEEP_ON_PHONE,
+    start: 'Commencer',
+    absent: 'Aucun coffre : créez-le avant d\'importer des comptes.',
+    createAction: 'Créer le coffre',
+    lockedNow: 'Le coffre est verrouillé : vous pouvez lire les QR codes, puis déverrouillez-le depuis l\'icône de l\'extension avant d\'importer.',
+    methodsLabel: 'Comment lire les QR codes',
+    camera: 'Caméra',
+    image: 'Image',
+    paste: 'Lien',
+    cameraStart: 'Allumer la caméra',
+    cameraStop: 'Éteindre la caméra',
+    cameraHint: 'Présentez le QR code du téléphone face à la caméra, à 15 à 25 cm : il doit remplir le cadre.',
+    cameraStopped: 'Caméra éteinte.',
+    imageLabel: 'Images des QR codes',
+    imageWarning:
+      'Une capture d\'écran du QR contient vos secrets : transférez-la sans passer par le cloud, puis supprimez-la, corbeille comprise.',
+    noQrInImage: (name: string) => `Aucun QR code lisible dans ${name}.`,
+    unreadableImage: (name: string) => `Image illisible : ${name}.`,
+    decoderFailed: 'Le lecteur de QR codes n\'a pas pu démarrer. Collez plutôt le lien.',
+    selectLabel: (label: string) => `Importer ${label}`,
+    pasteLabel: 'Liens otpauth-migration:// ou otpauth://, un par ligne',
+    pasteHint: 'Le champ est vidé après la lecture.',
+    pasteSubmit: 'Lire les liens',
+    progress: (label: string) => `QR codes de l'export lus : ${label}.`,
+    accountRead: 'Compte lu.',
+    alreadyRead: 'Déjà lu.',
+    previewAction: 'Voir les comptes lus',
+    restart: 'Recommencer',
+    previewTitle: 'Comptes à importer',
+    previewReminder: 'Décochez les comptes à garder sur votre téléphone : messagerie principale, compte Google, gestionnaire de mots de passe, banque.',
+    columnImport: 'Importer',
+    columnIssuer: 'Émetteur',
+    columnAccount: 'Compte',
+    columnAlgorithm: 'Algorithme',
+    columnDigits: 'Chiffres',
+    columnPeriod: 'Période',
+    columnReason: 'Motif',
+    period: (seconds: number) => `${seconds} s`,
+    refusedTitle: 'Comptes non importables',
+    submit: (count: number) => `Importer ${plural(count, 'compte')}`,
+    submitting: 'Import en cours…',
+    locked: 'Le coffre est verrouillé : déverrouillez-le depuis l\'icône de l\'extension, puis réessayez. Les comptes lus sont gardés.',
+    retry: 'Réessayer',
+    doneTitle: 'Import terminé',
+    added: (count: number) => `${plural(count, 'compte ajouté', 'comptes ajoutés')}.`,
+    duplicates: (count: number) => `${plural(count, 'compte déjà présent, ignoré', 'comptes déjà présents, ignorés')}.`,
+    again: 'Importer d\'autres comptes',
+    close: 'Fermer l\'onglet',
   },
 } as const;

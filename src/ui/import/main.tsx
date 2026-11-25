@@ -1,4 +1,4 @@
 import { mount } from '../components/mount.ts';
-import { PendingPage } from '../components/PendingPage.tsx';
+import { ImportWizard } from './ImportWizard.tsx';
 
-mount(<PendingPage title="Importer des comptes" />, 'import.html');
+mount(<ImportWizard />, 'import.html');

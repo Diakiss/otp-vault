@@ -31,8 +31,14 @@ export const BUNDLE_RULES: readonly BundleRule[] = [
 
 const XML_NAMESPACE_REASON = 'Identifiant d\'espace de noms XML passé à createElementNS par Preact : aucune requête réseau.';
 
-/** Exceptions documentées. Phase 6 : ajouter l'URL jsDelivr embarquée (inutilisée) par zxing-wasm (ADR-0003, ADR-0008). */
+/** Exceptions documentées : chacune est une valeur exacte, version comprise quand l'URL en porte une. */
 export const ALLOWED_MATCHES: readonly AllowedMatch[] = [
+  {
+    ruleId: 'url-distante',
+    value: 'https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.6/dist/${}/${}',
+    reason:
+      'Chemin de chargement par défaut du .wasm de zxing-wasm, jamais utilisé : la page d\'import charge le fichier de l\'extension (locateFile), et la CSP bloquerait la requête (ADR-0003, ADR-0012).',
+  },
   {
     ruleId: 'url-distante',
     value: 'https://www.npmjs.com/package/hash-wasm',
@@ -42,6 +48,16 @@ export const ALLOWED_MATCHES: readonly AllowedMatch[] = [
   { ruleId: 'url-distante', value: 'http://www.w3.org/1998/Math/MathML', reason: XML_NAMESPACE_REASON },
   { ruleId: 'url-distante', value: 'http://www.w3.org/1999/xhtml', reason: XML_NAMESPACE_REASON },
 ];
+
+/**
+ * Dans un gabarit, chaque `${…}` devient `${}` : esbuild renomme les variables d'une construction à l'autre, et
+ * seules les parties fixes identifient une URL. Un hôte dynamique, comme `https://${hôte}/`, reste signalé.
+ */
+const TEMPLATE_INTERPOLATION = /\$\{[^}]*\}/g;
+
+export function normalizeMatch(value: string): string {
+  return value.replace(TEMPLATE_INTERPOLATION, '${}');
+}
 
 function lineAt(source: string, index: number): number {
   let line = 1;
@@ -63,7 +79,7 @@ export function scanSource(
       throw new TypeError(`Règle « ${rule.id} » : le motif doit porter le drapeau g`);
     }
     for (const match of source.matchAll(rule.pattern)) {
-      const value = match[0];
+      const value = normalizeMatch(match[0]);
       const isAllowed = allowed.some((entry) => entry.ruleId === rule.id && entry.value === value);
       if (!isAllowed) {
         findings.push({ file, line: lineAt(source, match.index), ruleId: rule.id, value });
