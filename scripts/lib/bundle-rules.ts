@@ -31,7 +31,7 @@ export const BUNDLE_RULES: readonly BundleRule[] = [
 
 const XML_NAMESPACE_REASON = 'Identifiant d\'espace de noms XML passé à createElementNS par Preact : aucune requête réseau.';
 
-/** Exceptions documentées. Phase 3 : ajouter l'URL jsDelivr embarquée (inutilisée) par zxing-wasm (ADR-0003). */
+/** Exceptions documentées. Phase 6 : ajouter l'URL jsDelivr embarquée (inutilisée) par zxing-wasm (ADR-0003, ADR-0008). */
 export const ALLOWED_MATCHES: readonly AllowedMatch[] = [
   { ruleId: 'url-distante', value: 'http://www.w3.org/2000/svg', reason: XML_NAMESPACE_REASON },
   { ruleId: 'url-distante', value: 'http://www.w3.org/1998/Math/MathML', reason: XML_NAMESPACE_REASON },
