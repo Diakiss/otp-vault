@@ -2,6 +2,7 @@
 node_modules/
 dist/
 coverage/
+release/
 
 # Secrets : la clé privée de l'extension ne doit jamais entrer dans le dépôt (ADR-0004)
 *.pem

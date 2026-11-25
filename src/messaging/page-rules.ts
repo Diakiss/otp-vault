@@ -5,6 +5,7 @@
  */
 export { MAX_INACTIVITY_MINUTES, MIN_INACTIVITY_MINUTES } from '../core/vault/lock-policy.ts';
 export { MAX_ACCOUNTS } from '../core/vault/vault-payload.ts';
+export { clearsClipboard } from '../core/vault/settings.ts';
 export {
   checkPassphrase,
   MAX_PASSPHRASE_LENGTH,

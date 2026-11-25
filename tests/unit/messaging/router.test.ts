@@ -61,7 +61,9 @@ function routerFixture(overrides: Parameters<typeof vaultFixture>[0] = {}): Rout
   const activity = new MemoryActivityStore();
   const settings = new MemorySettingsRepository();
   const autoLock = new AutoLock({ vault: vault.service, scheduler, activity, settings, clock: vault.clock });
-  const route = createRouter({ vault: vault.service, autoLock, extensionId: EXTENSION_ID });
+  // Effacement du presse-papiers (ADR-0013) : sans objet ici, testé à part (router-clipboard.test.ts).
+  const clipboard = { onCopied: () => Promise.resolve() };
+  const route = createRouter({ vault: vault.service, autoLock, clipboard, extensionId: EXTENSION_ID });
   const client = (page: ExtensionPage): VaultClient =>
     createVaultClient(async (message) => {
       const reply = await route(overTheWire(message), fromPage(page));

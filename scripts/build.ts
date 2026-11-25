@@ -3,37 +3,17 @@
  * Usage : node scripts/build.ts [--watch]
  */
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { context, type BuildOptions } from 'esbuild';
 import { ZXING_WASM_SHA256, ZXING_WASM_VERSION } from 'zxing-wasm/reader';
 import { ZXING_READER_WASM } from '../src/ui/import/zxing-asset.ts';
+import { ENTRY_POINTS, iconPath, STATIC_FILES } from './lib/build-layout.ts';
+import { ICON_SIZES, iconPng } from './lib/icon.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-
-/** Scripts produits (nom dans dist/, sans extension) → point d'entrée source. */
-const ENTRY_POINTS: Readonly<Record<string, string>> = {
-  'service-worker': 'src/background/service-worker.ts',
-  popup: 'src/ui/popup/main.tsx',
-  onboarding: 'src/ui/onboarding/main.tsx',
-  import: 'src/ui/import/main.tsx',
-  options: 'src/ui/options/main.tsx',
-};
-
-/** Fichiers copiés tels quels : chemin dans dist/ → source. */
-const STATIC_FILES: Readonly<Record<string, string>> = {
-  'manifest.json': 'src/manifest.json',
-  'popup.html': 'src/ui/popup/popup.html',
-  'popup.css': 'src/ui/popup/popup.css',
-  'theme.css': 'src/ui/theme.css',
-  'onboarding.html': 'src/ui/onboarding/onboarding.html',
-  'import.html': 'src/ui/import/import.html',
-  'import.css': 'src/ui/import/import.css',
-  'options.html': 'src/ui/options/options.html',
-  'page.css': 'src/ui/page.css',
-};
 
 const BUILD_OPTIONS: BuildOptions = {
   entryPoints: Object.fromEntries(
@@ -76,12 +56,19 @@ async function checkZxingWasm(): Promise<void> {
   }
 }
 
+/** Icônes dessinées par du code (ADR-0013) : aucun fichier binaire dans le dépôt. */
+async function writeIcons(): Promise<void> {
+  await mkdir(path.join(DIST, 'icons'), { recursive: true });
+  await Promise.all(ICON_SIZES.map((size) => writeFile(path.join(DIST, iconPath(size)), iconPng(size))));
+}
+
 async function main(): Promise<void> {
   const watch = process.argv.includes('--watch');
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
   await copyStaticFiles();
   await checkZxingWasm();
+  await writeIcons();
   const builder = await context(BUILD_OPTIONS);
   if (watch) {
     await builder.watch();

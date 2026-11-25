@@ -105,6 +105,10 @@ export const TEXT = {
     displayTitle: 'Affichage',
     hideCodesLabel: 'Masquer les codes dans la popup',
     hideCodesHint: 'Utile en public ou en partage d\'écran : un clic copie toujours le code, sans l\'afficher.',
+    clipboardTitle: 'Presse-papiers',
+    clearClipboardLabel: 'Effacer le presse-papiers 30 secondes après une copie',
+    clearClipboardHint:
+      'Les autres extensions qui lisent le presse-papiers n\'y trouvent plus le code. Ce que vous copiez entre-temps est effacé aussi.',
     lockNow: 'Verrouiller maintenant',
     locked: 'Coffre verrouillé.',
     passphraseTitle: 'Changer la phrase de passe',

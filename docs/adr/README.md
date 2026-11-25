@@ -17,6 +17,7 @@ Une ADR acceptée n'est pas réécrite : une nouvelle ADR la remplace et le sign
 | [0010](0010-service-worker-et-messagerie.md) | Service worker et messagerie : contrôles du routeur, droits des pages, verrouillage automatique | Acceptée |
 | [0011](0011-interfaces.md) | Interfaces : accueil, popup et options ; textes, masquage des codes, droits des pages revus | Acceptée |
 | [0012](0012-assistant-d-import.md) | Assistant d'import : lecture des QR par caméra, image ou lien, aperçu, effacement des secrets | Acceptée |
+| [0013](0013-durcissement-v1.md) | Durcissement de la v1.0 : presse-papiers, icônes, paquet reproductible, revue de sécurité | Acceptée |
 
 Les preuves chiffrées viennent de la phase 0 ([rapport](../phase-0/rapport.md) et [résultats automatisés](../phase-0/resultats-automatises.md))
 et des tests automatisés des phases suivantes, décrits dans chaque ADR.

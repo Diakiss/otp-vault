@@ -54,6 +54,8 @@ export function AccountsView({ onLocked }: { readonly onLocked: () => void }): J
     navigator.clipboard.writeText(account.code).then(
       () => {
         setMessage({ tone: 'succes', text: TEXT.popup.copied(accountLabel(account)) });
+        // Le service worker programme l'effacement du presse-papiers ; le code ne lui est jamais transmis (ADR-0013).
+        void vaultClient({ kind: 'clipboard/copied' });
       },
       () => {
         setMessage({ tone: 'erreur', text: TEXT.popup.copyFailed });

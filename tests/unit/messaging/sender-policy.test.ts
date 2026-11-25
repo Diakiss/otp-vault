@@ -20,15 +20,16 @@ const ALL_KINDS = [
   'accounts/import',
   'accounts/delete',
   'settings/update',
+  'clipboard/copied',
 ] as const satisfies readonly RequestKind[];
 const ALL_PAGES = ['popup', 'onboarding', 'import', 'options'] as const satisfies readonly ExtensionPage[];
 // Contrôles à la compilation : les listes couvrent toutes les sortes de messages et toutes les pages.
 const coversAllKinds: [Exclude<RequestKind, (typeof ALL_KINDS)[number]>] extends [never] ? true : never = true;
 const coversAllPages: [Exclude<ExtensionPage, (typeof ALL_PAGES)[number]>] extends [never] ? true : never = true;
 
-/** Table des droits de l'ADR-0010, revue par l'ADR-0011, recopiée exprès : tout changement des droits doit passer par ce test. */
+/** Table des droits de l'ADR-0010, revue par les ADR-0011 et 0013, recopiée exprès : tout changement des droits doit passer par ce test. */
 const EXPECTED: Readonly<Record<ExtensionPage, readonly RequestKind[]>> = {
-  popup: ['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete', 'settings/get'],
+  popup: ['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete', 'settings/get', 'clipboard/copied'],
   onboarding: ['vault/status', 'vault/create'],
   import: ['vault/status', 'accounts/import'],
   options: ['vault/status', 'vault/lock', 'vault/change-passphrase', 'vault/erase', 'settings/get', 'settings/update'],
@@ -83,7 +84,7 @@ describe('pageOf', () => {
 });
 
 describe('isAllowed', () => {
-  it('suit exactement la table des droits des ADR-0010 et 0011', () => {
+  it('suit exactement la table des droits des ADR-0010, 0011 et 0013', () => {
     assert.equal(coversAllKinds, true);
     assert.equal(coversAllPages, true);
     assert.deepEqual(Object.keys(PERMISSIONS).sort(), [...ALL_PAGES].sort());

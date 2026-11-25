@@ -3,18 +3,21 @@
 Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
 Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
 
-> **État : phase 6 terminée (interfaces).** Toutes les pages sont prêtes : accueil, popup des codes, options et
-> assistant d'import (caméra, image ou lien collé). Reste la phase 7 : durcissement, revue de sécurité et guide.
-> N'y importer aucun secret réel avant la fin de la phase 7.
+> **État : version 1.0.0 (phase 7 terminée).** Toutes les fonctions et la revue de sécurité sont livrées. Le tag
+> `v1.0.0` sera posé une fois faites les vérifications manuelles de la [liste de contrôle](docs/liste-de-controle-securite.md).
+> Avant d'importer un compte, lire le [guide d'utilisation](docs/guide-utilisateur.md) : les comptes critiques
+> restent sur le téléphone.
 
 ## Sécurité en bref
 
 - Coffre chiffré (Argon2id + AES-256-GCM), clé uniquement en mémoire tant qu'il est déverrouillé, modification de l'enveloppe détectée : [ADR-0001](docs/adr/0001-architecture-coffre-service-worker.md), [ADR-0002](docs/adr/0002-derivation-de-cle-argon2id.md), [ADR-0009](docs/adr/0009-coffre-chiffre.md).
 - Aucune requête réseau, aucun code distant, CSP stricte avec Trusted Types, messagerie externe fermée.
 - Seules les pages de l'extension joignent le service worker, chacune limitée à ses actions, et chaque message est validé ; verrouillage après 5 min d'inactivité ou quand la session de l'ordinateur se verrouille : [ADR-0010](docs/adr/0010-service-worker-et-messagerie.md).
-- Permissions limitées à `storage`, `alarms` et `idle`, sans aucun accès aux sites web.
+- Permissions limitées à `storage`, `alarms`, `idle`, `offscreen` et `clipboardWrite`, aucune avec avertissement à l'installation, et sans aucun accès aux sites web.
 - Interface : les pages ne voient que les codes, jamais un secret, et peuvent les masquer ; la phrase de passe n'y reste pas après usage : [ADR-0011](docs/adr/0011-interfaces.md).
 - Import : QR lus en mémoire par zxing-wasm, servi par l'extension elle-même, sans aucune requête réseau ; aucune image conservée, caméra éteinte dès la lecture finie : [ADR-0012](docs/adr/0012-assistant-d-import.md).
+- Presse-papiers vidé 30 s après la copie d'un code, par un document hors écran qui ne le lit jamais ; paquet reproductible, à l'empreinte SHA-256 vérifiable : [ADR-0013](docs/adr/0013-durcissement-v1.md).
+- Menaces couvertes et risques restants : [modèle de menaces](docs/modele-de-menaces.md) ; revue de sécurité : [liste de contrôle](docs/liste-de-controle-securite.md) ; signaler une faille : [SECURITY.md](SECURITY.md).
 - Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Imports lus par du code écrit à la main, borné et soumis au fuzzing ; libellés nettoyés contre l'usurpation visuelle : [ADR-0008](docs/adr/0008-import-google-authenticator.md).
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
@@ -38,7 +41,7 @@ npm run verify         # types, lint, tests + couverture, construction, contrôl
 
 Charger l'extension : page des extensions du navigateur → **mode développeur** → **Charger l'extension non
 empaquetée** → dossier `dist/`. La page d'accueil s'ouvre alors pour créer le coffre ; la popup s'ouvre ensuite
-par l'icône de l'extension ou par `Alt+Shift+O`.
+par l'icône de l'extension ou par `Alt+Shift+O`. Tout l'usage est décrit dans le [guide](docs/guide-utilisateur.md).
 
 ## Commandes
 
@@ -49,10 +52,11 @@ par l'icône de l'extension ou par `Alt+Shift+O`.
 | `npm run lint` | Analyse statique, règles de sécurité comprises ; aucun avertissement toléré. |
 | `npm test` | Tests unitaires ; échoue sous 95 % de lignes et de fonctions ou 90 % de branches couvertes. |
 | `npm run test:e2e` | Reconstruit puis teste l'extension dans les navigateurs installés (`E2E_BROWSERS=chrome,brave`). |
-| `npm run check:bundle` | Refuse `eval`, `new Function` et les URL distantes dans `dist/`. |
+| `npm run check:bundle` | Vérifie la liste exacte des fichiers de `dist/`, et y refuse `eval`, `new Function` et les URL distantes. |
 | `npm run check:sources` | Refuse tout caractère invisible, de contrôle ou d'inversion du sens d'écriture dans les fichiers texte du dépôt. |
 | `npm run verify` | Enchaîne typecheck, check:sources, lint, test, build et check:bundle. |
 | `npm run audit` | Audit des vulnérabilités connues (seuil : élevé). |
+| `npm run package` | Construit puis archive l'extension dans `release/` (zip reproductible et son empreinte SHA-256). |
 | `npm run key:generate` | Génère la clé de l'extension ; à ne lancer qu'une fois, la clé existe déjà. |
 
 ## Identité de l'extension
@@ -67,13 +71,16 @@ par l'icône de l'extension ou par `Alt+Shift+O`.
 src/          extension : manifest, service worker (background/), interface Preact (ui/ : textes, composants,
               accueil, popup, options, assistant d'import)
   core/       domaine pur, sans API du navigateur ni horloge : calcul des codes (otp/), lecture des imports (import/),
-              chiffrement (crypto/), coffre et verrouillage automatique (vault/)
-  infrastructure/  adaptateurs des API chrome.* : stockage, alarmes, horloge du système
+              chiffrement (crypto/), coffre et verrouillage automatique (vault/), effacement du presse-papiers (clipboard/)
+  infrastructure/  adaptateurs des API chrome.* : stockage, alarmes, document hors écran, horloge du système
+  offscreen/  document hors écran qui vide le presse-papiers
   messaging/  messages entre les pages et le service worker : protocole, validation, droits des pages, routeur, client
   shared/     outils communs du domaine : Result, types nominaux, base64, octets sensibles, lecture stricte du JSON
-scripts/      construction, contrôles des fichiers livrés et des sources, génération de clé ; logique testable dans scripts/lib/
+scripts/      construction, icônes, paquet, contrôles des fichiers livrés et des sources, génération de clé ;
+              logique testable dans scripts/lib/
 tests/        unit/ (node:test), e2e/ (Puppeteer ; extensions sonde et témoin dans e2e/fixtures/, calcul TOTP
               de référence dans e2e/support/) et fixtures/ (exports synthétiques, images de QR générées)
-docs/         décisions d'architecture (adr/) et rapports de phases
+docs/         guide d'utilisation, modèle de menaces, liste de contrôle de sécurité, décisions d'architecture (adr/)
+              et rapports de phases
 spikes/       bancs d'essai jetables de la phase 0
 ```

@@ -2,6 +2,7 @@
  * Routeur du service worker (plan initial, § 4 ; ADR-0001, ADR-0010). Contrôles dans l'ordre : expéditeur, forme du
  * message, droits de la page, puis appel du coffre. Une erreur inattendue devient `erreur-interne`, sans détail.
  */
+import type { ClipboardGuard } from '../core/clipboard/clipboard-guard.ts';
 import type { AutoLock } from '../core/vault/auto-lock.ts';
 import type { VaultError, VaultService } from '../core/vault/vault-service.ts';
 import { err, ok, type Result } from '../shared/result.ts';
@@ -16,10 +17,13 @@ export type VaultApi = Pick<
   'status' | 'create' | 'unlock' | 'codes' | 'importAccounts' | 'removeAccount' | 'changePassphrase' | 'erase'
 >;
 export type AutoLockApi = Pick<AutoLock, 'recordActivity' | 'lockNow' | 'settings' | 'updateSettings'>;
+export type ClipboardApi = Pick<ClipboardGuard, 'onCopied'>;
 
 export interface RouterDependencies {
   readonly vault: VaultApi;
   readonly autoLock: AutoLockApi;
+  /** Effacement du presse-papiers après une copie (ADR-0013). */
+  readonly clipboard: ClipboardApi;
   readonly extensionId: string;
 }
 
@@ -42,6 +46,11 @@ const HANDLERS: Handlers = {
     return ok(null);
   },
   'settings/get': async (_request, { autoLock }) => ok(await autoLock.settings()),
+  // Copier un code reste dans la page : cela ne repousse pas le verrouillage (ADR-0011), seul l'effacement est programmé.
+  'clipboard/copied': async (_request, { clipboard }) => {
+    await clipboard.onCopied();
+    return ok(null);
+  },
   'codes/list': async ({ trigger }, deps) => {
     const codes = await deps.vault.codes();
     return trigger === 'user' ? afterUserAction(deps, codes) : codes;

@@ -5,8 +5,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { crc32, deflateSync } from 'node:zlib';
 import { prepareZXingModule, writeBarcode } from 'zxing-wasm/writer';
+import { encodePng } from '../../scripts/lib/png.ts';
 
 /** Luminance d'un pixel, de 0 (noir) à 255 (blanc). */
 export type Pixels = (x: number, y: number) => number;
@@ -17,7 +17,6 @@ export interface QrMatrix {
   isDark(x: number, y: number): boolean;
 }
 
-const PNG_SIGNATURE = Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
 const WHITE = 255;
 const BLACK = 0;
 
@@ -67,30 +66,15 @@ export function qrPixels(matrix: QrMatrix, width: number, height: number, module
   };
 }
 
-function pngChunk(type: string, data: Uint8Array): Buffer {
-  const length = Buffer.alloc(4);
-  length.writeUInt32BE(data.length);
-  const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(body));
-  return Buffer.concat([length, body, crc]);
-}
-
-/** PNG en niveaux de gris sur 8 bits, sans filtre ni entrelacement. */
+/** PNG en niveaux de gris sur 8 bits, par l'encodeur de l'extension (scripts/lib/png.ts). */
 export function grayPng(width: number, height: number, pixels: Pixels): Uint8Array {
-  const stride = width + 1;
-  const rows = Buffer.alloc(stride * height);
+  const data = new Uint8Array(width * height);
   for (let y = 0; y < height; y += 1) {
-    // Le premier octet de chaque ligne vaut 0 : aucun filtre.
     for (let x = 0; x < width; x += 1) {
-      rows[y * stride + 1 + x] = pixels(x, y);
+      data[y * width + x] = pixels(x, y);
     }
   }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.writeUInt8(8, 8);
-  return Buffer.concat([PNG_SIGNATURE, pngChunk('IHDR', header), pngChunk('IDAT', deflateSync(rows)), pngChunk('IEND', new Uint8Array(0))]);
+  return encodePng(width, height, 'gray', data);
 }
 
 /** Image unie : aucun QR à y trouver. */

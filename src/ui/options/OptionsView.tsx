@@ -8,6 +8,7 @@ import { vaultClient } from '../components/vault-client.ts';
 import { responseErrorText } from '../text/error-text.ts';
 import { TEXT } from '../text/fr.ts';
 import { ChangePassphraseForm } from './ChangePassphraseForm.tsx';
+import { ClipboardSettings } from './ClipboardSettings.tsx';
 import { DisplaySettings } from './DisplaySettings.tsx';
 import { EraseVault } from './EraseVault.tsx';
 import { LockSettings } from './LockSettings.tsx';
@@ -70,6 +71,7 @@ export function OptionsView(): JSX.Element {
           <VaultSection status={loaded.status} onLocked={reload} />
           <LockSettings settings={loaded.settings} onSave={saveSettings} />
           <DisplaySettings settings={loaded.settings} onSave={saveSettings} />
+          <ClipboardSettings settings={loaded.settings} onSave={saveSettings} />
           {loaded.status.state !== 'absent' && <ChangePassphraseForm onChanged={reload} />}
           {loaded.status.state !== 'absent' && (
             <EraseVault

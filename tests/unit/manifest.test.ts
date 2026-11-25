@@ -10,8 +10,11 @@ import { extensionIdFromPublicKey } from '../../scripts/lib/extension-id.ts';
 const EXPECTED_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; "
   + "connect-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'";
 
-/** Permissions validées par l'ADR-0001 ; le manifest ne déclare que celles dont le code a besoin. */
-const ALLOWED_PERMISSIONS: ReadonlySet<string> = new Set(['storage', 'alarms', 'idle']);
+/**
+ * Permissions validées par l'ADR-0001, puis par l'ADR-0013 (effacement du presse-papiers par un document hors
+ * écran) ; le manifest ne déclare que celles dont le code a besoin.
+ */
+const ALLOWED_PERMISSIONS: ReadonlySet<string> = new Set(['storage', 'alarms', 'idle', 'offscreen', 'clipboardWrite']);
 
 /** Clés qui élargiraient la surface d'attaque ou contourneraient l'ADR-0004 (mise à jour automatique). */
 const FORBIDDEN_KEYS: readonly string[] = [
@@ -51,7 +54,7 @@ describe('manifest.json : politique de sécurité', () => {
     assert.deepEqual(manifest['background'], { service_worker: 'service-worker.js', type: 'module' });
   });
 
-  it('ne demande que des permissions validées par l\'ADR-0001', () => {
+  it('ne demande que des permissions validées par les ADR-0001 et 0013', () => {
     const permissions = manifest['permissions'] ?? [];
     assert.ok(isStringArray(permissions), 'permissions doit être un tableau de chaînes');
     const unexpected = permissions.filter((permission) => !ALLOWED_PERMISSIONS.has(permission));

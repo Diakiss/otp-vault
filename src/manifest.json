@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "OTP Vault",
   "short_name": "OTP Vault",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsiwWeO3pIT1KWijmw1+lr2a/v2sddfTnTvWyuujIEh1i5CALNxl1Gl4eok7/Nt78aRF7WM/oabPv3VN32m0eeXVf7dPWHeaJaqkcjqYdsXAdTt7nnCF8ve7yMVm6vtA0rIQCgXiADJlN32oY4XkLLxOmImY1LabyGzfY4YC1xqFJ7oc5WXPNLWIJn9BkdPWkDNAJYjy4jgBwEFL9fOoDuI3UnxDWO1V4E+6702wwpuO/BR0yArzckHUO5N00y9HkXYD8TpxzulHWuUbUnQImEM7vcyZu3q43a9uRFaWpxUKvEaQAoPMtWZ3SGALj3kCKQ/F04xht7cTfBoRW0oEhuwIDAQAB",
   "description": "Codes TOTP hors ligne importés depuis Google Authenticator, dans un coffre chiffré local.",
   "minimum_chrome_version": "120",
@@ -10,9 +10,19 @@
     "service_worker": "service-worker.js",
     "type": "module"
   },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "action": {
     "default_title": "OTP Vault",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
   },
   "options_ui": {
     "page": "options.html",
@@ -25,7 +35,7 @@
       }
     }
   },
-  "permissions": ["storage", "alarms", "idle"],
+  "permissions": ["storage", "alarms", "idle", "offscreen", "clipboardWrite"],
   "externally_connectable": {
     "ids": []
   },

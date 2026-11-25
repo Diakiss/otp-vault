@@ -19,7 +19,9 @@ function pagesFixture(): { readonly client: (page: ExtensionPage) => VaultClient
   const vault = vaultFixture();
   const settings = new MemorySettingsRepository();
   const autoLock = new AutoLock({ vault: vault.service, scheduler: new FakeLockScheduler(), activity: new MemoryActivityStore(), settings, clock: vault.clock });
-  const route = createRouter({ vault: vault.service, autoLock, extensionId: EXTENSION_ID });
+  // Effacement du presse-papiers (ADR-0013) : sans objet ici, testé à part (router-clipboard.test.ts).
+  const clipboard = { onCopied: () => Promise.resolve() };
+  const route = createRouter({ vault: vault.service, autoLock, clipboard, extensionId: EXTENSION_ID });
   const client = (page: ExtensionPage): VaultClient =>
     createVaultClient(async (message) => {
       const sender = { id: EXTENSION_ID, origin: ORIGIN, url: `${ORIGIN}/${page}.html` };

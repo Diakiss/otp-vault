@@ -3,6 +3,7 @@
  * bornées. Tout écart donne `message-invalide`, jamais une exception. Le contenu des comptes importés repasse
  * ensuite les règles du domaine (account-dto.ts).
  */
+import { hasSettingsShape } from '../core/vault/settings.ts';
 import { MAX_ACCOUNTS } from '../core/vault/vault-payload.ts';
 import { isRecordWithKeys, isUnknownArray } from '../shared/guards.ts';
 import { err, ok, type Result } from '../shared/result.ts';
@@ -32,6 +33,7 @@ function toRequest(value: unknown): VaultRequest | undefined {
     case 'vault/lock':
     case 'vault/erase':
     case 'settings/get':
+    case 'clipboard/copied':
       return isRecordWithKeys(value, ['kind']) ? { kind } : undefined;
     case 'codes/list': {
       const trigger = isRecordWithKeys(value, ['kind', 'trigger']) ? value['trigger'] : undefined;
@@ -65,18 +67,30 @@ function toRequest(value: unknown): VaultRequest | undefined {
   }
 }
 
-/** Réglages envoyés par la page d'options : délai seul, ou délai et masquage des codes (ADR-0011). */
+/**
+ * Réglages envoyés par la page d'options (ADR-0011, ADR-0013) : le délai, et facultativement le masquage des codes
+ * et l'effacement du presse-papiers. Les bornes du délai sont vérifiées ensuite par le domaine.
+ */
 function toSettings(value: unknown): VaultSettings | undefined {
-  if (isRecordWithKeys(value, ['inactivityMinutes'])) {
-    const minutes = value['inactivityMinutes'];
-    return typeof minutes === 'number' ? { inactivityMinutes: minutes } : undefined;
+  if (!hasSettingsShape(value)) {
+    return undefined;
   }
-  if (isRecordWithKeys(value, ['hideCodes', 'inactivityMinutes'])) {
-    const minutes = value['inactivityMinutes'];
-    const hideCodes = value['hideCodes'];
-    return typeof minutes === 'number' && typeof hideCodes === 'boolean' ? { inactivityMinutes: minutes, hideCodes } : undefined;
+  const minutes = value['inactivityMinutes'];
+  const hideCodes = value['hideCodes'];
+  const clearClipboard = value['clearClipboard'];
+  const flagsValid = isOptionalBoolean(hideCodes) && isOptionalBoolean(clearClipboard);
+  if (typeof minutes !== 'number' || !flagsValid) {
+    return undefined;
   }
-  return undefined;
+  return {
+    inactivityMinutes: minutes,
+    ...(hideCodes === undefined ? {} : { hideCodes }),
+    ...(clearClipboard === undefined ? {} : { clearClipboard }),
+  };
+}
+
+function isOptionalBoolean(value: unknown): value is boolean | undefined {
+  return value === undefined || typeof value === 'boolean';
 }
 
 function toImportRequest(value: object): VaultRequest | undefined {

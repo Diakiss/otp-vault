@@ -9,8 +9,10 @@
  */
 import { argon2idKdf } from '../core/crypto/argon2id-kdf.ts';
 import { systemRandom } from '../core/crypto/random.ts';
+import { ClipboardGuard } from '../core/clipboard/clipboard-guard.ts';
 import { AutoLock } from '../core/vault/auto-lock.ts';
 import { VaultService } from '../core/vault/vault-service.ts';
+import { CLIPBOARD_ALARM, clipboardScheduler, offscreenClipboardCleaner } from '../infrastructure/chrome-clipboard.ts';
 import { LOCK_ALARM, lockScheduler } from '../infrastructure/chrome-lock-scheduler.ts';
 import { activityStore, sessionKeyStore, settingsRepository, throttleRepository, vaultRepository } from '../infrastructure/chrome-storage.ts';
 import { systemClock } from '../infrastructure/system-clock.ts';
@@ -34,7 +36,14 @@ const autoLock = new AutoLock({
   clock: systemClock,
 });
 
-const route = createRouter({ vault, autoLock, extensionId: chrome.runtime.id });
+const clipboard = new ClipboardGuard({
+  scheduler: clipboardScheduler(chrome.alarms),
+  cleaner: offscreenClipboardCleaner(chrome.offscreen, chrome.runtime),
+  settings: settingsRepository(chrome.storage.local),
+  clock: systemClock,
+});
+
+const route = createRouter({ vault, autoLock, clipboard, extensionId: chrome.runtime.id });
 
 // La clé de session ne doit être lisible que par les contextes de l'extension : valeur par défaut, rendue explicite.
 void chrome.storage.session.setAccessLevel({ accessLevel: chrome.storage.AccessLevel.TRUSTED_CONTEXTS });
@@ -50,6 +59,9 @@ chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse: (r
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === LOCK_ALARM) {
     void autoLock.onAlarm();
+  }
+  if (alarm.name === CLIPBOARD_ALARM) {
+    void clipboard.onAlarm();
   }
 });
 

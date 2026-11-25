@@ -32,6 +32,7 @@ export type VaultRequest =
   | { readonly kind: 'vault/lock' }
   | { readonly kind: 'vault/erase' }
   | { readonly kind: 'settings/get' }
+  | { readonly kind: 'clipboard/copied' }
   | { readonly kind: 'codes/list'; readonly trigger: CodesTrigger }
   | { readonly kind: 'vault/create'; readonly passphrase: string }
   | { readonly kind: 'vault/unlock'; readonly passphrase: string }
@@ -56,6 +57,7 @@ export interface ResponseValues {
   readonly 'accounts/import': ImportSummary;
   readonly 'accounts/delete': null;
   readonly 'settings/update': VaultSettings;
+  readonly 'clipboard/copied': null;
 }
 
 /** Refus du routeur, avant tout appel du coffre. */
