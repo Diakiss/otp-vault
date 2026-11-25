@@ -59,7 +59,7 @@ inventerait sa propre gestion des erreurs et ses propres validations.
 ## Constats de la phase 2
 
 - **Casse Unicode** : `'ı'.toUpperCase()` donne `I`, `'ſ'.toUpperCase()` donne `S`, et le signe kelvin
-  (`'K'.toLowerCase()`) donne `k`. Un décodeur qui normaliserait la casse avec ces fonctions accepterait
+  (`'\u212A'.toLowerCase()`) donne `k`. Un décodeur qui normaliserait la casse avec ces fonctions accepterait
   des caractères hors alphabet. Le décodeur utilise une table ASCII explicite, et un test le vérifie.
 - **`Buffer.prototype.slice` ne copie pas** : sur un `Buffer` de Node, sous-classe de `Uint8Array`, `slice` renvoie
   une vue sur la même mémoire. La copie privée du secret utilise donc `Uint8Array.from`, qui copie toujours.

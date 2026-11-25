@@ -1,8 +1,9 @@
 #!/bin/sh
-# Garde-fous avant chaque commit (ADR-0006). Activation, une fois par clone : npm run hooks:install
+# Garde-fous avant chaque commit (ADR-0006, ADR-0008). Activation, une fois par clone : npm run hooks:install
 set -eu
 
 npm run --silent typecheck
+npm run --silent check:sources
 npm run --silent lint
 
 if command -v gitleaks >/dev/null 2>&1; then

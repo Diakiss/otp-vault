@@ -54,8 +54,8 @@ describe('decodeBase32', () => {
     // Une normalisation naïve par toUpperCase ou toLowerCase accepterait ces lettres.
     assert.equal('ı'.toUpperCase(), 'I');
     assert.equal('ſ'.toUpperCase(), 'S');
-    assert.equal('K'.toLowerCase(), 'k');
-    for (const text of ['MZXW6YTBOı======', 'ſZXW6YTB', 'KZXW6YTB']) {
+    assert.equal('\u212A'.toLowerCase(), 'k');
+    for (const text of ['MZXW6YTBOı======', 'ſZXW6YTB', '\u212AZXW6YTB']) {
       assert.deepEqual(decodeBase32(text), { ok: false, error: 'caractere-invalide' }, JSON.stringify(text));
     }
   });

@@ -14,6 +14,7 @@ Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké loc
 - Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Chaîne d'approvisionnement verrouillée : [ADR-0006](docs/adr/0006-chaine-d-outils.md).
 - Recherche de secrets par gitleaks, avant chaque commit et en CI. Seule exception : la clé publique du manifest, limitée à sa valeur exacte (`.gitleaks.toml`).
+- Aucun caractère invisible ni d'inversion du sens d'écriture dans le dépôt (« Trojan Source ») : `npm run check:sources`.
 - Toutes les décisions : [registre des ADR](docs/adr/README.md).
 
 ## Prérequis
@@ -43,7 +44,8 @@ empaquetée** → dossier `dist/`.
 | `npm test` | Tests unitaires ; échoue sous 95 % de lignes et de fonctions ou 90 % de branches couvertes. |
 | `npm run test:e2e` | Reconstruit puis teste l'extension dans les navigateurs installés (`E2E_BROWSERS=chrome,brave`). |
 | `npm run check:bundle` | Refuse `eval`, `new Function` et les URL distantes dans `dist/`. |
-| `npm run verify` | Enchaîne typecheck, lint, test, build et check:bundle. |
+| `npm run check:sources` | Refuse tout caractère invisible, de contrôle ou d'inversion du sens d'écriture dans les fichiers texte du dépôt. |
+| `npm run verify` | Enchaîne typecheck, check:sources, lint, test, build et check:bundle. |
 | `npm run audit` | Audit des vulnérabilités connues (seuil : élevé). |
 | `npm run key:generate` | Génère la clé de l'extension ; à ne lancer qu'une fois, la clé existe déjà. |
 
@@ -59,7 +61,7 @@ empaquetée** → dossier `dist/`.
 src/          extension : manifest, service worker, interface (Preact)
   core/       domaine pur, sans API du navigateur ni horloge : calcul des codes (otp/), puis import, chiffrement, coffre
   shared/     types communs du domaine : Result, types nominaux
-scripts/      construction, contrôle des fichiers livrés, génération de clé ; logique testable dans scripts/lib/
+scripts/      construction, contrôles des fichiers livrés et des sources, génération de clé ; logique testable dans scripts/lib/
 tests/        unit/ (node:test) et e2e/ (Puppeteer)
 docs/         décisions d'architecture (adr/) et rapports de phases
 spikes/       bancs d'essai jetables de la phase 0
