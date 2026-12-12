@@ -9,6 +9,18 @@ updates:
     cooldown:
       default-days: 14
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7 attend que typescript-eslint le prenne en charge (ADR-0006).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Les types de Node suivent la version de Node visée par la CI et par `engines` : Node 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # Outils de développement : une seule PR par semaine pour leurs versions mineures et correctives.
+      outils-de-developpement:
+        dependency-type: development
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
