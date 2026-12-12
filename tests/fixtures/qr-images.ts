@@ -33,7 +33,7 @@ function prepareWriter(): void {
 
 async function writeQr(text: string, scale: number): Promise<{ readonly png: Uint8Array; readonly matrix: QrMatrix }> {
   prepareWriter();
-  const result = await writeBarcode(text, { format: 'QRCode', ecLevel: 'M', scale });
+  const result = await writeBarcode(text, { format: 'QRCode', options: 'ecLevel=M', scale });
   if (result.error !== '' || result.image === null) {
     throw new Error(`QR impossible : ${result.error}`);
   }
