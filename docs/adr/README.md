@@ -17,7 +17,7 @@ marquée « amendée », avec la date. Une décision abandonnée est remplacée 
 | [0009](0009-coffre-chiffre.md) | Coffre chiffré : chaîne de clés, enveloppe, opérations, limitation des tentatives | Acceptée |
 | [0010](0010-service-worker-et-messagerie.md) | Service worker et messagerie : contrôles du routeur, droits des pages, verrouillage automatique | Acceptée |
 | [0011](0011-interfaces.md) | Interfaces : accueil, popup et options ; textes, masquage des codes, droits des pages revus | Acceptée |
-| [0012](0012-assistant-d-import.md) | Assistant d'import : lecture des QR par caméra, image ou lien, aperçu, effacement des secrets | Acceptée, amendée (phase 8b) |
+| [0012](0012-assistant-d-import.md) | Assistant d'import : lecture des QR par caméra, image ou lien, aperçu, effacement des secrets | Acceptée, amendée (phase 8b, zxing-wasm 3.1.8) |
 | [0013](0013-durcissement-v1.md) | Durcissement de la v1.0 : presse-papiers, icônes, paquet reproductible, revue de sécurité | Acceptée |
 | [0014](0014-sauvegarde-chiffree.md) | Sauvegarde chiffrée : export, restauration et fusion, sans nouvelle permission ni nouveau code d'erreur | Acceptée |
 | [0015](0015-deverrouillage-par-empreinte.md) | Déverrouillage par empreinte : WebAuthn et PRF, seconde copie de la DEK, phrase de passe redemandée tous les 14 jours | Acceptée |

@@ -27,7 +27,7 @@ describe('scanSource : URL dans un gabarit (ADR-0012)', () => {
   it('n\'excepte l\'URL de zxing-wasm que pour sa version exacte', () => {
     const exception = ALLOWED_MATCHES.find(({ value }) => value.includes('zxing-wasm'));
     assert.ok(exception);
-    assert.deepEqual(scanSource('a.js', 'x = `https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.6/dist/${a}/${b}`;'), []);
+    assert.deepEqual(scanSource('a.js', 'x = `https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/${a}/${b}`;'), []);
     assert.equal(scanSource('a.js', 'x = `https://fastly.jsdelivr.net/npm/zxing-wasm@3.2.0/dist/${a}/${b}`;').length, 1);
   });
 });

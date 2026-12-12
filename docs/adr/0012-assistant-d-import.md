@@ -1,6 +1,6 @@
 # ADR-0012 — Assistant d'import et lecture des QR
 
-- **Statut** : acceptée (plan de la phase 6 validé le 2026-11-25 ; étape 6b) ; amendée le 2026-12-03 (phase 8b)
+- **Statut** : acceptée (plan de la phase 6 validé le 2026-11-25 ; étape 6b) ; amendée le 2026-12-03 (phase 8b) et le 2026-12-12 (zxing-wasm 3.1.8)
 - **Date** : 2026-11-25
 - **Complète** : ADR-0003 (zxing-wasm), ADR-0008 (analyse des imports), ADR-0011 (interfaces)
 
@@ -152,6 +152,19 @@ de déverrouiller : la table des droits de l'ADR-0011 ne change pas.
 - **Preuves** : un neuvième test de bout en bout par navigateur, sur un profil neuf : encadré des consignes, rappel
   pendant la lecture, export de version inconnue refusé avec le rappel, puis export en version 2 importé ; un test
   unitaire du message de refus.
+
+## Mise à jour de zxing-wasm en 3.1.8 (2026-12-12)
+
+- **Pourquoi** : la 3.1.8 embarque ZXing-C++ 3.2.0, qui apporte des correctifs de sécurité. Le décodeur lit des images
+  qui ne viennent pas de l'extension : photos, captures d'écran, images de la caméra. La 3.1.8 abandonne aussi la
+  dépendance `type-fest`, et la 3.1.7, qu'elle inclut, rend le WebAssembly compatible avec des navigateurs plus anciens.
+- **Délai de 14 jours** (ADR-0006) : la 3.1.8 a été publiée le 2026-11-24, 18 jours plus tôt. La 3.1.9, publiée le
+  2026-12-11, est écartée.
+- **Exception exacte** : elle devient `https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/${}/${}`, et le test
+  unitaire qui fige cette version change avec elle, sur décision de l'utilisateur. Toute autre version de l'URL reste
+  refusée.
+- **Intégrité** : à chaque construction, le `.wasm` copié dans l'extension est comparé à l'empreinte que publie
+  zxing-wasm 3.1.8 (`ZXING_WASM_SHA256`).
 
 ## Conséquences
 

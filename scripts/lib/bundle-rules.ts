@@ -35,7 +35,7 @@ const XML_NAMESPACE_REASON = 'Identifiant d\'espace de noms XML passé à create
 export const ALLOWED_MATCHES: readonly AllowedMatch[] = [
   {
     ruleId: 'url-distante',
-    value: 'https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.6/dist/${}/${}',
+    value: 'https://fastly.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/${}/${}',
     reason:
       'Chemin de chargement par défaut du .wasm de zxing-wasm, jamais utilisé : la page d\'import charge le fichier de l\'extension (locateFile), et la CSP bloquerait la requête (ADR-0003, ADR-0012).',
   },
