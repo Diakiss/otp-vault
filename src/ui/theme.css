@@ -1,18 +1,32 @@
-/* Thème commun aux pages de l'extension (ADR-0011) : couleurs, typographie et composants de base. */
+/*
+ * Thème commun aux pages de l'extension (ADR-0011, refonte de l'ADR-0017) : couleurs, typographie et composants de base.
+ * Style plat et compact : aucune bordure ; les zones se distinguent par leur fond et par l'espace qui les sépare.
+ * Contrastes : texte à 4,5:1 au moins sur chaque fond où il paraît, commandes à 3:1 au moins.
+ */
 :root {
   color-scheme: light dark;
-  --bg: #fbfbf9;
+  --bg: #f5f6f8;
   --surface: #ffffff;
-  --fg: #1d1d1b;
-  --muted: #62625c;
-  --border: #d9d9d3;
-  --accent: #2f5d8a;
+  --fill: #eceef2;
+  --fill-hover: #e2e5ea;
+  --line: #e6e8ec;
+  --fg: #16181d;
+  --muted: #5d6470;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
   --accent-fg: #ffffff;
-  --danger: #a3302a;
-  --success: #2c6e3f;
-  --warning: #8a5a00;
-  --focus: #2f7fd8;
+  --accent-soft: #eef0fe;
+  --danger: #c0362c;
+  --danger-hover: #a52d24;
+  --danger-soft: #fdecea;
+  --success: #1f7a4d;
+  --success-soft: #e6f4ec;
+  --warning: #8a5600;
+  --warning-soft: #fdf3e1;
+  --switch-off: #8a919c;
+  --focus: #4f46e5;
   --radius: 8px;
+  --radius-large: 12px;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.45;
@@ -20,17 +34,26 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #181817;
-    --surface: #222220;
-    --fg: #ececea;
-    --muted: #a3a39d;
-    --border: #3a3a37;
-    --accent: #7fb0e0;
-    --accent-fg: #10161c;
-    --danger: #f08a82;
-    --success: #8bd19d;
-    --warning: #e7bd6a;
-    --focus: #8ab8ec;
+    --bg: #111214;
+    --surface: #1a1c1f;
+    --fill: #25282c;
+    --fill-hover: #2e3237;
+    --line: #2a2d31;
+    --fg: #ececef;
+    --muted: #9aa0a9;
+    --accent: #8b93ff;
+    --accent-hover: #a5abff;
+    --accent-fg: #111214;
+    --accent-soft: #23264a;
+    --danger: #ff8a80;
+    --danger-hover: #ffa49c;
+    --danger-soft: #33191a;
+    --success: #6dd3a0;
+    --success-soft: #16291f;
+    --warning: #f2c36b;
+    --warning-soft: #2d2413;
+    --switch-off: #6b717a;
+    --focus: #a5abff;
   }
 }
 
@@ -42,6 +65,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -52,6 +76,7 @@ p {
 
 h1,
 h2 {
+  font-weight: 600;
   line-height: 1.25;
 }
 
@@ -67,7 +92,7 @@ h2 {
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .row {
@@ -77,66 +102,218 @@ h2 {
   gap: 8px;
 }
 
+/* Icônes au trait (ADR-0017) : couleur du texte, taille relative au texte qui les accompagne. */
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.brand {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.brand .icon {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.4;
+}
+
+/* Boutons à texte : remplis, sans bordure ; l'accent est réservé à l'action principale. */
 .button {
-  padding: 6px 12px;
-  border: 1px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--fill);
   color: var(--fg);
   font: inherit;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--fill-hover);
 }
 
 .button:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .button--primary {
-  border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-fg);
+}
+
+.button--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.button--quiet {
+  background: transparent;
 }
 
 .button--danger {
   color: var(--danger);
 }
 
+.button--danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
 .button--primary.button--danger {
-  border-color: var(--danger);
   background: var(--danger);
   color: var(--accent-fg);
 }
 
-.button--quiet {
-  border-color: transparent;
+.button--primary.button--danger:hover:not(:disabled) {
+  background: var(--danger-hover);
+}
+
+.button--block {
+  width: 100%;
+}
+
+/* Boutons réduits à leur icône (ADR-0017) : 28 px de côté, discrets jusqu'au survol. */
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
   background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+.icon-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-button:hover:not(:disabled),
+.icon-button[aria-pressed='true'] {
+  background: var(--fill);
+  color: var(--fg);
+}
+
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.icon-button.button--danger {
+  color: var(--muted);
+}
+
+.icon-button.button--danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/*
+ * Le libellé caché se place au centre du bouton : un clic qui le vise atteint le bouton, jamais un coin arrondi. Il est
+ * effacé par l'opacité, non rogné : rogné, il n'aurait aucune surface visible, et un clic qui vise ce texte (outil
+ * d'accessibilité ou test automatique) le jugerait hors de l'écran. Les lecteurs d'écran le lisent dans les deux cas.
+ */
+.icon-button > .sr-only {
+  top: 50%;
+  left: 50%;
+  clip-path: none;
+  opacity: 0;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .field label {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .field__row {
   display: flex;
+  align-items: center;
   gap: 6px;
 }
 
 .field input {
   flex: 1;
   min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
+  padding: 8px 10px;
+  border: 0;
   border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--fg);
+  font: inherit;
+}
+
+.field input:focus-visible {
+  outline-offset: 0;
+}
+
+/* Choix d'un fichier : le bouton natif, aplati comme les autres. */
+.field input[type='file'] {
+  padding: 6px;
+}
+
+.field input[type='file']::file-selector-button {
+  margin-right: 10px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 6px;
   background: var(--surface);
   color: var(--fg);
   font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* Champ doté d'un bouton intérieur, comme l'œil de la phrase de passe. */
+.field__control {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.field__control input {
+  padding-right: 40px;
+}
+
+.field__control .icon-button {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
 }
 
 .field__hint {
@@ -144,31 +321,87 @@ h2 {
   font-size: 0.92em;
 }
 
+/* Messages : fond teinté et icône du ton, sans bordure. */
 .notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 8px 10px;
-  border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--fill);
+}
+
+.notice .icon {
+  margin-top: 0.1em;
+}
+
+.notice--info {
+  background: var(--accent-soft);
+}
+
+.notice--info .icon {
+  color: var(--accent);
 }
 
 .notice--succes {
-  border-color: var(--success);
+  background: var(--success-soft);
   color: var(--success);
 }
 
 .notice--attention {
-  border-color: var(--warning);
+  background: var(--warning-soft);
   color: var(--warning);
 }
 
 .notice--erreur {
-  border-color: var(--danger);
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
+/* Réglage tout ou rien : la case à cocher prend l'aspect d'un interrupteur, sans changer de nature. */
 .checkbox {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkbox input[type='checkbox'] {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--switch-off);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 150ms ease;
+}
+
+.checkbox input[type='checkbox']::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: '';
+  transition: transform 150ms ease;
+}
+
+.checkbox input[type='checkbox']:checked {
+  background: var(--accent);
+}
+
+.checkbox input[type='checkbox']:checked::before {
+  transform: translateX(14px);
+}
+
+.checkbox input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* Texte réservé aux lecteurs d'écran : présent dans l'arbre d'accessibilité, invisible à l'écran. */
@@ -179,4 +412,10 @@ h2 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

@@ -24,7 +24,8 @@ const READ_ERROR_TEXT: Readonly<Record<ImportError | BatchError, string>> = {
   'secret-illisible': 'Secret illisible.',
   'texte-illisible': 'Texte illisible : encodage UTF-8 invalide.',
   'champ-mal-type': 'Export illisible : champ inattendu.',
-  'version-non-prise-en-charge': 'Version d\'export non prise en charge.',
+  'version-non-prise-en-charge':
+    'Version d\'export non prise en charge : gardez vos comptes dans Google Authenticator, sans les supprimer.',
   'lot-invalide': 'Numérotation des QR codes de l\'export invalide.',
   'aucun-compte': 'Cet export ne contient aucun compte.',
   'trop-de-comptes': 'Cet export contient trop de comptes.',

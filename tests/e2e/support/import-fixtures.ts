@@ -42,8 +42,8 @@ export function reference(fixture: FixtureAccount): ImportedAccountDto {
   };
 }
 
-function batch(id: number, size: number, index: number, accounts: readonly FixtureAccount[]): string {
-  const description: FixtureBatch = { accounts, size, index, id };
+function batch(id: number, size: number, index: number, accounts: readonly FixtureAccount[], version?: number): string {
+  const description: FixtureBatch = version === undefined ? { accounts, size, index, id } : { accounts, size, index, id, version };
   return toMigrationUri(encodeMigrationPayload(description));
 }
 
@@ -56,6 +56,11 @@ export const PASTED = {
 } as const;
 export const PASTED_EXPORT = batch(101, 1, 0, [PASTED.ready, PASTED.hotp, PASTED.md5]);
 export const PASTED_OTPAUTH = toOtpauthUri(PASTED.otpauth, PERIOD_SECONDS);
+
+/** Versions du format : la 2, des versions récentes de Google Authenticator, et une version inconnue. */
+export const RECENT = account(10, 'Récent', 'henri@example.com');
+export const RECENT_EXPORT = batch(505, 1, 0, [RECENT], 2);
+export const UNKNOWN_VERSION_EXPORT = batch(606, 1, 0, [account(11, 'Futur', 'irene@example.com')], 3);
 
 /** Images : un export en deux QR, un QR d'un autre export, une image sans QR. */
 export const IMAGED = {

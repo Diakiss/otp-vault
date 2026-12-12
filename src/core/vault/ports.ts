@@ -3,6 +3,8 @@
  * Toute valeur lue est `unknown` : elle vient d'un stockage que le domaine revalide à chaque fois.
  */
 import type { StoredEnvelope } from '../crypto/vault-envelope.ts';
+import type { StoredBackupReminder } from './backup-reminder.ts';
+import type { StoredFingerprint } from './fingerprint-unlock.ts';
 import type { VaultSettings } from './settings.ts';
 import type { ThrottleState } from './unlock-throttle.ts';
 
@@ -13,6 +15,19 @@ export interface VaultRepository {
   save(envelope: StoredEnvelope): Promise<void>;
   remove(): Promise<void>;
 }
+
+/** Fiche durable rangée à part du coffre (chrome.storage.local) : `undefined` à la lecture si elle n'existe pas. */
+export interface RecordRepository<T> {
+  load(): Promise<unknown>;
+  save(record: T): Promise<void>;
+  remove(): Promise<void>;
+}
+
+/** Copie de la DEK protégée par l'empreinte (ADR-0015) : absente tant que l'empreinte n'a pas été activée. */
+export type FingerprintRepository = RecordRepository<StoredFingerprint>;
+
+/** Fiche de la dernière sauvegarde exportée (ADR-0016) : absente tant qu'aucune sauvegarde n'a été exportée. */
+export type BackupReminderRepository = RecordRepository<StoredBackupReminder>;
 
 /** Clé de données du coffre déverrouillé, en base64, en mémoire vive seulement (chrome.storage.session). */
 export interface SessionKeyStore {

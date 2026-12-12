@@ -3,11 +3,12 @@
  * avoir modifié : la lecture est stricte et renvoie un `Result`, jamais une exception. L'intégrité vient d'ailleurs :
  * chaque partie chiffrée authentifie l'en-tête entier (`envelopeAad`).
  */
-import { decodeBase64, encodeBase64 } from '../../shared/base64.ts';
+import { encodeBase64 } from '../../shared/base64.ts';
 import { isRecordWithKeys } from '../../shared/guards.ts';
 import { err, ok, type Result } from '../../shared/result.ts';
-import { IV_BYTES, TAG_BYTES, type SealedBox } from './aead.ts';
+import { TAG_BYTES, type SealedBox } from './aead.ts';
 import { checkKdfParameters, KEY_BYTES, SALT_BYTES, type KdfParameters } from './kdf.ts';
+import { decodeBounded, readBox, storeBox, type StoredBox } from './stored-box.ts';
 
 export const ENVELOPE_FORMAT = 'otp-vault';
 export const ENVELOPE_VERSION = 1;
@@ -19,7 +20,6 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 /** Clés attendues, triées (isRecordWithKeys). */
 const ENVELOPE_KEYS = ['format', 'kdf', 'payload', 'vaultId', 'version', 'wrappedDek'];
 const KDF_KEYS = ['algorithm', 'iterations', 'memoryKiB', 'parallelism', 'salt'];
-const BOX_KEYS = ['ciphertext', 'iv'];
 
 export interface VaultHeader {
   /** UUID v4 du coffre, conservé quand la phrase de passe change. */
@@ -36,11 +36,6 @@ export interface VaultEnvelope {
 
 /** Partie chiffrée de l'enveloppe, l'une ou l'autre. */
 export type EnvelopePart = 'wrappedDek' | 'payload';
-
-interface StoredBox {
-  readonly iv: string;
-  readonly ciphertext: string;
-}
 
 /** Forme stockée, sérialisable en JSON : les octets y sont en base64. */
 export interface StoredEnvelope {
@@ -127,26 +122,4 @@ export function envelopeAad(header: VaultHeader, part: EnvelopePart): Uint8Array
     part,
   ];
   return new TextEncoder().encode(fields.join('|'));
-}
-
-function storeBox(box: SealedBox): StoredBox {
-  return { iv: encodeBase64(box.iv), ciphertext: encodeBase64(box.ciphertext) };
-}
-
-function readBox(value: unknown, minBytes: number, maxBytes: number): SealedBox | undefined {
-  if (!isRecordWithKeys(value, BOX_KEYS)) {
-    return undefined;
-  }
-  const iv = decodeBounded(value['iv'], IV_BYTES, IV_BYTES);
-  const ciphertext = decodeBounded(value['ciphertext'], minBytes, maxBytes);
-  return iv !== undefined && ciphertext !== undefined ? { iv, ciphertext } : undefined;
-}
-
-/** Octets d'un texte base64, de longueur bornée ; la longueur du texte est vérifiée avant tout décodage. */
-function decodeBounded(value: unknown, minBytes: number, maxBytes: number): Uint8Array<ArrayBuffer> | undefined {
-  if (typeof value !== 'string' || value.length > Math.ceil(maxBytes / 3) * 4) {
-    return undefined;
-  }
-  const bytes = decodeBase64(value);
-  return bytes.ok && bytes.value.length >= minBytes && bytes.value.length <= maxBytes ? bytes.value : undefined;
 }

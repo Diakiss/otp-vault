@@ -14,9 +14,12 @@ const MAX_PASSPHRASE_CHARS = 4096;
 const MAX_LABEL_CHARS = 1024;
 const MAX_SECRET_CHARS = 256;
 const MAX_ALGORITHM_CHARS = 16;
+/** Champs de l'empreinte en base64 : l'identifiant d'une clé d'accès va jusqu'à 1023 octets (ADR-0015). */
+const MAX_ENCODED_CHARS = 2048;
 const ACCOUNT_ID = /^[0-9a-f]{32}$/;
 /** Clés attendues, triées (isRecordWithKeys). */
 const DTO_KEYS = ['account', 'algorithm', 'digits', 'issuer', 'periodSeconds', 'secret'];
+const ENABLE_KEYS = ['credentialId', 'kind', 'passphrase', 'prfSalt', 'prfSecret'];
 
 export function parseRequest(value: unknown): Result<VaultRequest, 'message-invalide'> {
   const request = toRequest(value);
@@ -34,13 +37,25 @@ function toRequest(value: unknown): VaultRequest | undefined {
     case 'vault/erase':
     case 'settings/get':
     case 'clipboard/copied':
+    case 'backup/export':
+    case 'backup/status':
+    case 'fingerprint/status':
       return isRecordWithKeys(value, ['kind']) ? { kind } : undefined;
+    case 'backup/import': {
+      // La sauvegarde elle-même est relue strictement par le domaine, avec les règles du coffre (ADR-0014).
+      if (!isRecordWithKeys(value, ['backup', 'kind', 'passphrase'])) {
+        return undefined;
+      }
+      const passphrase = value['passphrase'];
+      return isBoundedString(passphrase, MAX_PASSPHRASE_CHARS) ? { kind, backup: value['backup'], passphrase } : undefined;
+    }
     case 'codes/list': {
       const trigger = isRecordWithKeys(value, ['kind', 'trigger']) ? value['trigger'] : undefined;
       return trigger === 'user' || trigger === 'tick' ? { kind, trigger } : undefined;
     }
     case 'vault/create':
-    case 'vault/unlock': {
+    case 'vault/unlock':
+    case 'fingerprint/disable': {
       const passphrase = isRecordWithKeys(value, ['kind', 'passphrase']) ? value['passphrase'] : undefined;
       return isBoundedString(passphrase, MAX_PASSPHRASE_CHARS) ? { kind, passphrase } : undefined;
     }
@@ -52,6 +67,12 @@ function toRequest(value: unknown): VaultRequest | undefined {
       const next = value['next'];
       return isBoundedString(current, MAX_PASSPHRASE_CHARS) && isBoundedString(next, MAX_PASSPHRASE_CHARS) ? { kind, current, next } : undefined;
     }
+    case 'vault/unlock-fingerprint': {
+      const prfSecret = isRecordWithKeys(value, ['kind', 'prfSecret']) ? value['prfSecret'] : undefined;
+      return isBoundedString(prfSecret, MAX_ENCODED_CHARS) ? { kind, prfSecret } : undefined;
+    }
+    case 'fingerprint/enable':
+      return toEnableRequest(value);
     case 'accounts/import':
       return toImportRequest(value);
     case 'accounts/delete': {
@@ -91,6 +112,23 @@ function toSettings(value: unknown): VaultSettings | undefined {
 
 function isOptionalBoolean(value: unknown): value is boolean | undefined {
   return value === undefined || typeof value === 'boolean';
+}
+
+/** Activation de l'empreinte : longueurs bornées ici, longueurs exactes vérifiées par le domaine (ADR-0015). */
+function toEnableRequest(value: object): VaultRequest | undefined {
+  if (!isRecordWithKeys(value, ENABLE_KEYS)) {
+    return undefined;
+  }
+  const passphrase = value['passphrase'];
+  const credentialId = value['credentialId'];
+  const prfSalt = value['prfSalt'];
+  const prfSecret = value['prfSecret'];
+  const valid =
+    isBoundedString(passphrase, MAX_PASSPHRASE_CHARS) &&
+    isBoundedString(credentialId, MAX_ENCODED_CHARS) &&
+    isBoundedString(prfSalt, MAX_ENCODED_CHARS) &&
+    isBoundedString(prfSecret, MAX_ENCODED_CHARS);
+  return valid ? { kind: 'fingerprint/enable', passphrase, credentialId, prfSalt, prfSecret } : undefined;
 }
 
 function toImportRequest(value: object): VaultRequest | undefined {

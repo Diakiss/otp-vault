@@ -1,23 +1,28 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import type { ImportSummary } from '../../messaging/protocol.ts';
 import { goTo, openOptions } from '../components/navigation.ts';
 import { NewPassphraseFields } from '../components/NewPassphraseFields.tsx';
 import { Notice } from '../components/Notice.tsx';
+import { PageHeader } from '../components/PageHeader.tsx';
 import { passphraseFeedback } from '../components/passphrase-feedback.ts';
 import { vaultClient } from '../components/vault-client.ts';
 import { responseErrorText } from '../text/error-text.ts';
 import { TEXT } from '../text/fr.ts';
+import { RestoreBackupForm, RestoredBackup, RestoreOffer } from './RestoreBackupForm.tsx';
 
 type Step =
   | { readonly kind: 'chargement' }
   | { readonly kind: 'formulaire' }
+  | { readonly kind: 'restauration' }
   | { readonly kind: 'existe' }
   | { readonly kind: 'cree' }
+  | { readonly kind: 'restaure'; readonly summary: ImportSummary }
   | { readonly kind: 'erreur'; readonly message: string };
 
 /**
  * Page d'accueil, ouverte à l'installation (ADR-0011) : le compromis expliqué, les comptes à garder sur le
- * téléphone, puis la création du coffre.
+ * téléphone, puis la création du coffre ou la restauration d'une sauvegarde (ADR-0014).
  */
 export function CreateVaultView(): JSX.Element {
   const [step, setStep] = useState<Step>({ kind: 'chargement' });
@@ -32,40 +37,55 @@ export function CreateVaultView(): JSX.Element {
   }, []);
   return (
     <main class="page">
-      <h1>{TEXT.onboarding.title}</h1>
+      <PageHeader title={TEXT.onboarding.title} />
       <p>{TEXT.onboarding.intro}</p>
       <section class="callout" aria-labelledby="risques">
         <h2 id="risques">{TEXT.onboarding.riskTitle}</h2>
         <p>{TEXT.onboarding.risk}</p>
         <p>{TEXT.onboarding.keepOnPhone}</p>
       </section>
-      <StepContent
-        step={step}
-        onCreated={() => {
-          setStep({ kind: 'cree' });
-        }}
-        onExists={() => {
-          setStep({ kind: 'existe' });
-        }}
-      />
+      <StepContent step={step} onStep={setStep} />
     </main>
   );
 }
 
-interface StepContentProps {
-  readonly step: Step;
-  readonly onCreated: () => void;
-  readonly onExists: () => void;
-}
-
-function StepContent({ step, onCreated, onExists }: StepContentProps): JSX.Element {
+function StepContent({ step, onStep }: { readonly step: Step; readonly onStep: (next: Step) => void }): JSX.Element {
   switch (step.kind) {
     case 'chargement':
       return <p class="muted">{TEXT.common.loading}</p>;
     case 'erreur':
       return <Notice tone="erreur">{step.message}</Notice>;
     case 'formulaire':
-      return <CreateVaultForm onCreated={onCreated} onExists={onExists} />;
+      return (
+        <>
+          <CreateVaultForm
+            onCreated={() => {
+              onStep({ kind: 'cree' });
+            }}
+            onExists={() => {
+              onStep({ kind: 'existe' });
+            }}
+          />
+          <RestoreOffer
+            onRestore={() => {
+              onStep({ kind: 'restauration' });
+            }}
+          />
+        </>
+      );
+    case 'restauration':
+      return (
+        <RestoreBackupForm
+          onRestored={(summary) => {
+            onStep({ kind: 'restaure', summary });
+          }}
+          onBack={() => {
+            onStep({ kind: 'formulaire' });
+          }}
+        />
+      );
+    case 'restaure':
+      return <RestoredBackup summary={step.summary} />;
     case 'cree':
       return (
         <section class="section" aria-labelledby="coffre-cree">
@@ -105,7 +125,12 @@ function StepContent({ step, onCreated, onExists }: StepContentProps): JSX.Eleme
   }
 }
 
-function CreateVaultForm({ onCreated, onExists }: Omit<StepContentProps, 'step'>): JSX.Element {
+interface CreateVaultFormProps {
+  readonly onCreated: () => void;
+  readonly onExists: () => void;
+}
+
+function CreateVaultForm({ onCreated, onExists }: CreateVaultFormProps): JSX.Element {
   const [passphrase, setPassphrase] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [busy, setBusy] = useState(false);

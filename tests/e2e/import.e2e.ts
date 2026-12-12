@@ -20,7 +20,10 @@ import {
   PASTED,
   PASTED_EXPORT,
   PASTED_OTPAUTH,
+  RECENT,
+  RECENT_EXPORT,
   reference,
+  UNKNOWN_VERSION_EXPORT,
   writeImportFiles,
 } from './support/import-fixtures.ts';
 import { assertShownCodes, isDisabled, openPage, waitForAccountCount, waitForText, withPage } from './support/ui-pages.ts';
@@ -33,6 +36,9 @@ const MESSAGE_TIMEOUT_MS = 10_000;
 /** Ouverture de la caméra simulée, chargement du lecteur de QR, puis lecture d'une image. */
 const CAMERA_TIMEOUT_MS = 30_000;
 const READY_TABLE = '.table:not(.table--refused)';
+/** Consigne affichée avant puis pendant la lecture (ADR-0012). */
+const KEEP_AFTER_EXPORT =
+  'À la fin de l\'export, Google Authenticator propose de supprimer les comptes du téléphone : refusez toujours. Le téléphone reste ainsi votre copie de secours.';
 
 /**
  * Exécuté dans la page avant ses propres scripts : garde chaque flux de caméra ouvert, pour vérifier ensuite qu'il est
@@ -90,6 +96,21 @@ async function waitForImported(page: Page, summary: string): Promise<void> {
 async function importAgain(page: Page): Promise<void> {
   await page.locator('::-p-text("Importer d\'autres comptes")').click();
   await page.waitForSelector('#lecture-titre');
+}
+
+/** Crée le coffre depuis l'accueil, ouvert de lui-même à l'installation, puis ouvre l'assistant d'import. */
+async function createVaultAndOpenImport(session: ExtensionSession, errors: string[]): Promise<Page> {
+  await session.browser.waitForTarget((candidate) => candidate.url() === extensionPageUrl(session, 'onboarding'), { timeout: 15_000 });
+  const opened = await openPage(session, 'onboarding', errors);
+  await opened.bringToFront();
+  await opened.waitForSelector('#creation-phrase');
+  await opened.type('#creation-phrase', PASSPHRASE);
+  await opened.type('#creation-confirmation', PASSPHRASE);
+  await opened.click('button[type="submit"]');
+  await opened.waitForSelector('#coffre-cree', { timeout: DERIVATION_TIMEOUT_MS });
+  await opened.locator('::-p-text("Importer des comptes")').click();
+  await opened.waitForSelector('::-p-text("Commencer")');
+  return opened;
 }
 
 const files = await writeImportFiles();
@@ -278,6 +299,51 @@ for (const target of browsers) {
       await withExtensionPage(current(), 'import', async ({ page: probed }) => {
         assert.deepEqual(await evaluateUnderPageCsp(probed, CSP_PROBE), { eval: 'bloqué', newFunction: 'bloqué', innerHTML: 'bloqué' });
       });
+    });
+  });
+
+  describe(`${target.label} : exports récents de Google Authenticator`, () => {
+    let profile: TemporaryProfile | undefined;
+    let session: ExtensionSession | undefined;
+    const errors: string[] = [];
+
+    before(async () => {
+      profile = await temporaryProfile(target);
+      session = await launchWithExtension(target, DIST, { profileDir: profile.dir });
+    });
+
+    after(async () => {
+      try {
+        await session?.close();
+      } finally {
+        await profile?.remove();
+      }
+    });
+
+    it('rappelle de refuser la suppression, refuse une version inconnue, puis importe un export de version 2', async () => {
+      const current = session;
+      if (current === undefined) {
+        throw new Error('Navigateur non lancé');
+      }
+      const opened = await createVaultAndOpenImport(current, errors);
+      await waitForText(opened, '#garder', 'Ne supprimez rien du téléphone');
+      await waitForText(opened, '[aria-labelledby="garder"] p', KEEP_AFTER_EXPORT);
+      await opened.locator('::-p-text("Commencer")').click();
+      await waitForText(opened, '.notice--attention', KEEP_AFTER_EXPORT);
+      await readLinks(opened, UNKNOWN_VERSION_EXPORT);
+      await waitForMessages(opened, ['Version d\'export non prise en charge : gardez vos comptes dans Google Authenticator, sans les supprimer.']);
+      await readLinks(opened, RECENT_EXPORT);
+      await waitForMessages(opened, ['QR codes de l\'export lus : 1/1.']);
+      await openPreview(opened);
+      assert.deepEqual(await readyRows(opened), [[RECENT.issuer, RECENT.name, 'SHA-1', '6', '30 s']]);
+      await opened.locator('::-p-text("Importer 1 compte")').click();
+      await waitForImported(opened, '1 compte ajouté.');
+      await withPage(current, 'popup', errors, async (popup) => {
+        await popup.bringToFront();
+        await waitForAccountCount(popup, 1);
+        await assertShownCodes(popup, [reference(RECENT)]);
+      });
+      assert.deepEqual(errors, []);
     });
   });
 }

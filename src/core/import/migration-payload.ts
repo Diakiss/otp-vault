@@ -13,7 +13,12 @@ import type { RawAccount } from './import-entry.ts';
 import type { ImportError } from './import-error.ts';
 import { readMessage, type ProtoField } from './protobuf-reader.ts';
 
-export const SUPPORTED_VERSION = 1;
+/**
+ * Versions du format observées dans les exports de Google Authenticator : 1, puis 2 dans les versions récentes de
+ * l'application (ADR-0008, constat du 2026-11-27). Une version inconnue reste refusée : elle pourrait changer le
+ * sens d'un champ, et l'assistant rappelle alors de garder les comptes sur le téléphone.
+ */
+export const SUPPORTED_VERSIONS: ReadonlySet<number> = new Set([1, 2]);
 export const MAX_ACCOUNTS_PER_PAYLOAD = 100;
 export const MAX_BATCH_SIZE = 100;
 
@@ -88,7 +93,7 @@ export function decodeMigrationPayload(bytes: Uint8Array<ArrayBuffer>): Result<M
     index: integers.get(PAYLOAD_FIELD.batchIndex) ?? 0,
     id: integers.get(PAYLOAD_FIELD.batchId) ?? 0,
   };
-  if ((integers.get(PAYLOAD_FIELD.version) ?? 0) !== SUPPORTED_VERSION) {
+  if (!SUPPORTED_VERSIONS.has(integers.get(PAYLOAD_FIELD.version) ?? 0)) {
     return err('version-non-prise-en-charge');
   }
   if (batch.size < 1 || batch.size > MAX_BATCH_SIZE || batch.index < 0 || batch.index >= batch.size) {

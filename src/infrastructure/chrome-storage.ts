@@ -1,10 +1,21 @@
 /**
- * Adaptateurs des ports du coffre sur chrome.storage (ADR-0009, ADR-0010). `local` est durable ; `session` reste en
- * mémoire vive, se vide au redémarrage du navigateur et n'est lisible que par les contextes de l'extension.
- * Chaque port occupe une clé ; une valeur absente se lit `undefined`.
+ * Adaptateurs des ports du coffre sur chrome.storage (ADR-0009, ADR-0010, ADR-0015, ADR-0016). `local` est durable ;
+ * `session` reste en mémoire vive, se vide au redémarrage du navigateur et n'est lisible que par les contextes de
+ * l'extension. Chaque port occupe une clé ; une valeur absente se lit `undefined`.
  */
 import type { StoredEnvelope } from '../core/crypto/vault-envelope.ts';
-import type { ActivityStore, SessionKeyStore, SettingsRepository, ThrottleRepository, VaultRepository } from '../core/vault/ports.ts';
+import type { StoredBackupReminder } from '../core/vault/backup-reminder.ts';
+import type { StoredFingerprint } from '../core/vault/fingerprint-unlock.ts';
+import type {
+  ActivityStore,
+  BackupReminderRepository,
+  FingerprintRepository,
+  RecordRepository,
+  SessionKeyStore,
+  SettingsRepository,
+  ThrottleRepository,
+  VaultRepository,
+} from '../core/vault/ports.ts';
 import type { VaultSettings } from '../core/vault/settings.ts';
 import type { ThrottleState } from '../core/vault/unlock-throttle.ts';
 
@@ -21,6 +32,8 @@ export const STORAGE_KEYS = {
   settings: 'settings',
   dataKey: 'dataKey',
   lastActivity: 'lastActivity',
+  fingerprint: 'fingerprintUnlock',
+  backupReminder: 'backupReminder',
 } as const;
 
 /** Une clé d'une zone de stockage. */
@@ -55,6 +68,25 @@ export function vaultRepository(local: StorageAreaLike): VaultRepository {
     remove: () => slot.remove(),
   };
   return repository;
+}
+
+/** Copie de la DEK protégée par l'empreinte (ADR-0015) : à part du coffre, donc hors des sauvegardes. */
+/** Fiche rangée à part du coffre, sous sa propre clé. */
+function recordRepository<T>(local: StorageAreaLike, key: string): RecordRepository<T> {
+  const slot = new StorageSlot(local, key);
+  return {
+    load: () => slot.load(),
+    save: (record: T) => slot.save(record),
+    remove: () => slot.remove(),
+  };
+}
+
+export function fingerprintRepository(local: StorageAreaLike): FingerprintRepository {
+  return recordRepository<StoredFingerprint>(local, STORAGE_KEYS.fingerprint);
+}
+
+export function backupReminderRepository(local: StorageAreaLike): BackupReminderRepository {
+  return recordRepository<StoredBackupReminder>(local, STORAGE_KEYS.backupReminder);
 }
 
 export function throttleRepository(local: StorageAreaLike): ThrottleRepository {

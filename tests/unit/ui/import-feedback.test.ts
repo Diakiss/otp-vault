@@ -77,6 +77,10 @@ describe('messages de l\'import', () => {
       assert.equal(new Set(codes.map(text)).size, codes.length);
     }
   });
+
+  it('rappelle de garder les comptes quand la version de l\'export est refusée', () => {
+    assert.match(readErrorText('version-non-prise-en-charge'), /gardez vos comptes dans Google Authenticator, sans les supprimer/u);
+  });
 });
 
 describe('cameraError', () => {

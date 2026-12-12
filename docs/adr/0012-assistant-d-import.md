@@ -1,6 +1,6 @@
 # ADR-0012 — Assistant d'import et lecture des QR
 
-- **Statut** : acceptée (plan de la phase 6 validé le 2026-11-25 ; étape 6b)
+- **Statut** : acceptée (plan de la phase 6 validé le 2026-11-25 ; étape 6b) ; amendée le 2026-12-03 (phase 8b)
 - **Date** : 2026-11-25
 - **Complète** : ADR-0003 (zxing-wasm), ADR-0008 (analyse des imports), ADR-0011 (interfaces)
 
@@ -123,6 +123,35 @@ de déverrouiller : la table des droits de l'ADR-0011 ne change pas.
   d'essai).
 - L'invite d'autorisation de la caméra à la première utilisation, puis un refus.
 - Une capture d'écran HEIC ou WebP prise sur un vrai téléphone, avec un export synthétique.
+
+## Constat après la v1.0 (2026-11-26)
+
+- **HEIC non décodé** : Chrome 158 et Brave (Chromium 157) refusent une image HEIC (`createImageBitmap` lève
+  `InvalidStateError`), alors qu'ils décodent la même image en PNG. Une photo d'iPhone, en HEIC par défaut, donne donc
+  « Image illisible ». Les captures d'écran (PNG) et les photos JPEG ou WebP sont lues.
+- **Traitement** : la v1.0.0 garde ce comportement, désormais décrit dans le guide (onglet Image, problèmes) et attendu
+  par la liste de contrôle. Un décodeur HEIC serait une lourde dépendance d'exécution de plus (ADR-0006) ; un message
+  propre au HEIC, plus clair que « Image illisible », serait la piste la plus simple.
+
+## Constat après la v1.0 (2026-11-27) : suppression des comptes du téléphone
+
+- **Constat** : à la fin d'un export, Google Authenticator propose de supprimer du téléphone les comptes exportés.
+  Après un export refusé par OTP Vault (ADR-0008), cette suppression, acceptée, a fait perdre les comptes : le
+  téléphone en avait la seule copie. Les consignes demandaient de garder les comptes sur le téléphone, mais rien ne
+  le rappelait au moment de cette proposition, et le message de refus n'en disait rien.
+- **Décision** :
+  - consignes : un encadré « Ne supprimez rien du téléphone » annonce la proposition et demande de toujours la
+    refuser ;
+  - lecture : le même rappel reste affiché sous les modes de lecture, car la proposition arrive pendant que
+    l'assistant lit les QR. Sans rôle `status`, il n'est pas annoncé comme un message : il ne signale aucun
+    événement ;
+  - refus d'une version : « Version d'export non prise en charge : gardez vos comptes dans Google Authenticator,
+    sans les supprimer. » Aucun code d'erreur n'est ajouté ;
+  - guide : la consigne dans « Importer des comptes », et une section « Comptes supprimés de Google Authenticator »
+    qui donne les pistes de récupération.
+- **Preuves** : un neuvième test de bout en bout par navigateur, sur un profil neuf : encadré des consignes, rappel
+  pendant la lecture, export de version inconnue refusé avec le rappel, puis export en version 2 importé ; un test
+  unitaire du message de refus.
 
 ## Conséquences
 

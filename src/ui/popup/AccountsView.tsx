@@ -1,6 +1,8 @@
 import type { JSX, TargetedKeyboardEvent } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AccountCode } from '../../messaging/protocol.ts';
+import { Icon } from '../components/Icon.tsx';
+import { IconButton } from '../components/IconButton.tsx';
 import { openInNewTab, openOptions } from '../components/navigation.ts';
 import { Notice } from '../components/Notice.tsx';
 import type { NoticeMessage } from '../components/notice-tone.ts';
@@ -11,6 +13,7 @@ import { responseErrorText } from '../text/error-text.ts';
 import { TEXT } from '../text/fr.ts';
 import { filterAccounts } from './account-filter.ts';
 import { AccountItem } from './AccountItem.tsx';
+import { BackupReminder } from './BackupReminder.tsx';
 import { accountLabel } from './code-display.ts';
 import { clampSelection, moveSelection } from './list-navigation.ts';
 import { PopupHeader } from './PopupHeader.tsx';
@@ -20,7 +23,10 @@ import { useAccountCodes, useHideCodes } from './use-account-codes.ts';
 /** Durée d'affichage d'un message de confirmation (« Code copié »). */
 const MESSAGE_DURATION_MS = 3_000;
 
-/** Coffre déverrouillé : recherche, liste des codes, copie au clic ou au clavier (ADR-0011). */
+/**
+ * Coffre déverrouillé : recherche, liste des codes, copie au clic ou au clavier (ADR-0011). Les actions de l'en-tête sont
+ * des icônes ; les messages passagers flottent en bas, sans décaler la liste (ADR-0017).
+ */
 export function AccountsView({ onLocked }: { readonly onLocked: () => void }): JSX.Element {
   const { codes, error, forget } = useAccountCodes(onLocked);
   const hideCodes = useHideCodes();
@@ -109,48 +115,58 @@ export function AccountsView({ onLocked }: { readonly onLocked: () => void }): J
   return (
     <>
       <PopupHeader>
-        <button
-          type="button"
-          class="button button--quiet"
+        <IconButton
+          icon="plus"
+          label={TEXT.popup.importAction}
+          onClick={() => {
+            void openInNewTab('import').then(() => {
+              window.close();
+            });
+          }}
+        />
+        <IconButton
+          icon="settings"
+          label={TEXT.popup.optionsAction}
           onClick={() => {
             void openOptions().then(() => {
               window.close();
             });
           }}
-        >
-          {TEXT.popup.optionsAction}
-        </button>
-        <button
-          type="button"
-          class="button"
+        />
+        <IconButton
+          icon="lock"
+          label={TEXT.popup.lockAction}
           onClick={() => {
             void vaultClient({ kind: 'vault/lock' }).then(onLocked);
           }}
-        >
-          {TEXT.popup.lockAction}
-        </button>
+        />
       </PopupHeader>
-      <input
-        id="recherche"
-        ref={searchRef}
-        type="search"
-        class="search"
-        placeholder={TEXT.popup.searchLabel}
-        aria-label={TEXT.popup.searchLabel}
-        aria-describedby="recherche-aide"
-        autocomplete="off"
-        spellcheck={false}
-        value={query}
-        onInput={(event) => {
-          setQuery(event.currentTarget.value);
-          setSelection(0);
-        }}
-        onKeyDown={onSearchKeyDown}
-      />
-      <p id="recherche-aide" class="field__hint">
+      <div class="search">
+        <Icon name="search" />
+        <input
+          id="recherche"
+          ref={searchRef}
+          type="search"
+          placeholder={TEXT.popup.searchLabel}
+          aria-label={TEXT.popup.searchLabel}
+          aria-describedby="recherche-aide"
+          autocomplete="off"
+          spellcheck={false}
+          value={query}
+          onInput={(event) => {
+            setQuery(event.currentTarget.value);
+            setSelection(0);
+          }}
+          onKeyDown={onSearchKeyDown}
+        />
+        <span class="search__keys" aria-hidden="true">
+          <kbd>{TEXT.popup.searchKeyMove}</kbd>
+          <kbd>{TEXT.popup.searchKeyCopy}</kbd>
+        </span>
+      </div>
+      <p id="recherche-aide" class="sr-only">
         {TEXT.popup.searchHint}
       </p>
-      {message !== undefined && <Notice tone={message.tone}>{message.text}</Notice>}
       {error !== undefined && <Notice tone="erreur">{error}</Notice>}
       {codes === undefined || hideCodes === undefined ? (
         <p class="muted">{TEXT.common.loading}</p>
@@ -171,19 +187,13 @@ export function AccountsView({ onLocked }: { readonly onLocked: () => void }): J
           onDelete={remove}
         />
       )}
-      <footer class="popup__footer">
-        <button
-          type="button"
-          class="button button--primary"
-          onClick={() => {
-            void openInNewTab('import').then(() => {
-              window.close();
-            });
-          }}
-        >
-          {TEXT.popup.importAction}
-        </button>
-      </footer>
+      {/* En dernier : le rappel arrive après la liste, et ne doit décaler aucun bouton déjà affiché. */}
+      {codes !== undefined && <BackupReminder accountCount={codes.length} />}
+      {message !== undefined && (
+        <div class="popup__toast">
+          <Notice tone={message.tone}>{message.text}</Notice>
+        </div>
+      )}
     </>
   );
 }

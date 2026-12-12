@@ -1,4 +1,6 @@
 import type { ComponentChildren, JSX } from 'preact';
+import { Icon } from './Icon.tsx';
+import type { IconName } from './icon-paths.ts';
 import type { NoticeTone } from './notice-tone.ts';
 
 interface NoticeProps {
@@ -12,11 +14,15 @@ interface NoticeProps {
   readonly live?: boolean;
 }
 
+/** Icône de chaque ton (ADR-0017) ; décorative, le ton se lit aussi dans le texte. */
+const TONE_ICONS: Readonly<Record<NoticeTone, IconName>> = { info: 'info', succes: 'check', attention: 'alert', erreur: 'error' };
+
 export function Notice({ tone, children, id, live = true }: NoticeProps): JSX.Element {
   const role = tone === 'erreur' ? 'alert' : 'status';
   return (
     <p id={id} class={`notice notice--${tone}`} role={live ? role : undefined}>
-      {children}
+      <Icon name={TONE_ICONS[tone]} />
+      <span>{children}</span>
     </p>
   );
 }

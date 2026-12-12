@@ -1,6 +1,7 @@
 import type { JSX, RefObject, TargetedInputEvent } from 'preact';
 import { useState } from 'preact/hooks';
 import { TEXT } from '../text/fr.ts';
+import { IconButton } from './IconButton.tsx';
 
 interface PassphraseFieldProps {
   readonly id: string;
@@ -14,8 +15,8 @@ interface PassphraseFieldProps {
 }
 
 /**
- * Saisie d'une phrase de passe (ADR-0011) : masquée par défaut, affichable à la demande, sans saisie automatique ni
- * correcteur orthographique, qui pourraient la mémoriser ou l'envoyer ailleurs.
+ * Saisie d'une phrase de passe (ADR-0011) : masquée par défaut, affichable à la demande par l'œil du champ (ADR-0017),
+ * sans saisie automatique ni correcteur orthographique, qui pourraient la mémoriser ou l'envoyer ailleurs.
  */
 export function PassphraseField({ id, label, value, onInput, disabled = false, describedBy, inputRef }: PassphraseFieldProps): JSX.Element {
   const [visible, setVisible] = useState(false);
@@ -35,21 +36,19 @@ export function PassphraseField({ id, label, value, onInput, disabled = false, d
   return (
     <div class="field">
       <label for={id}>{label}</label>
-      <div class="field__row">
+      <div class="field__control">
         {/* Même élément dans les deux cas : changer de type garde le focus et la saisie. */}
         {visible ? <input type="text" {...inputProps} /> : <input type="password" {...inputProps} />}
-        <button
-          type="button"
-          class="button button--quiet"
-          aria-controls={id}
-          aria-pressed={visible}
+        <IconButton
+          icon={visible ? 'eyeOff' : 'eye'}
+          label={visible ? TEXT.common.hide : TEXT.common.show}
+          pressed={visible}
+          controls={id}
           disabled={disabled}
           onClick={() => {
             setVisible(!visible);
           }}
-        >
-          {visible ? TEXT.common.hide : TEXT.common.show}
-        </button>
+        />
       </div>
     </div>
   );

@@ -125,8 +125,19 @@ describe('decodeMigrationPayload', () => {
     }
   });
 
-  it('n\'accepte que la version 1 du format', () => {
-    for (const version of [0, 2, -1]) {
+  it('refuse une version absente ou négative', () => {
+    for (const version of [0, -1]) {
+      assert.deepEqual(decodeMigrationPayload(batchOf([ACCOUNT], 1, 0, version)), { ok: false, error: 'version-non-prise-en-charge' }, String(version));
+    }
+  });
+
+  it('lit la version 2, celle des versions récentes de Google Authenticator, comme la version 1', () => {
+    const version1 = expectOk(decodeMigrationPayload(batchOf([ACCOUNT], 2, 1, 1)));
+    assert.deepEqual(expectOk(decodeMigrationPayload(batchOf([ACCOUNT], 2, 1, 2))), version1);
+  });
+
+  it('refuse une version inconnue, même plus récente', () => {
+    for (const version of [3, 4, 100, 2 ** 31 - 1]) {
       assert.deepEqual(decodeMigrationPayload(batchOf([ACCOUNT], 1, 0, version)), { ok: false, error: 'version-non-prise-en-charge' }, String(version));
     }
   });

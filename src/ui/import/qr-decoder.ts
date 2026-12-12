@@ -28,7 +28,10 @@ export async function decodeQr(image: ImageData): Promise<string | undefined> {
   return first?.isValid === true ? first.text : undefined;
 }
 
-/** Image choisie par l'utilisateur : décodée par le navigateur (PNG, JPEG, WebP, HEIC selon le système), puis lue. */
+/**
+ * Image choisie par l'utilisateur : décodée par le navigateur, puis lue. Chrome et Brave décodent PNG, JPEG et WebP,
+ * mais pas le HEIC des photos d'iPhone (ADR-0012).
+ */
 export async function decodeImageFile(file: Blob): Promise<string | undefined> {
   const bitmap = await createImageBitmap(file);
   try {

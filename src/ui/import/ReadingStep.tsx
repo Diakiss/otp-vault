@@ -1,5 +1,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
+import type { IconName } from '../components/icon-paths.ts';
+import { Icon } from '../components/Icon.tsx';
 import { Notice } from '../components/Notice.tsx';
 import type { NoticeMessage } from '../components/notice-tone.ts';
 import { TEXT } from '../text/fr.ts';
@@ -11,10 +13,10 @@ import type { ReadFeedback } from './read-feedback.ts';
 
 type Method = 'camera' | 'image' | 'lien';
 
-const METHODS: readonly { readonly method: Method; readonly label: string }[] = [
-  { method: 'camera', label: TEXT.import.camera },
-  { method: 'image', label: TEXT.import.image },
-  { method: 'lien', label: TEXT.import.paste },
+const METHODS: readonly { readonly method: Method; readonly label: string; readonly icon: IconName }[] = [
+  { method: 'camera', label: TEXT.import.camera, icon: 'camera' },
+  { method: 'image', label: TEXT.import.image, icon: 'image' },
+  { method: 'lien', label: TEXT.import.paste, icon: 'link' },
 ];
 
 interface ReadingStepProps {
@@ -35,22 +37,26 @@ export function ReadingStep({ session, onRead, onPreview, onRestart }: ReadingSt
   return (
     <section class="section" aria-labelledby="lecture-titre">
       <h2 id="lecture-titre">{TEXT.import.methodsLabel}</h2>
-      <div class="row" role="group" aria-labelledby="lecture-titre">
+      <div class="segmented" role="group" aria-labelledby="lecture-titre">
         {METHODS.map((choice) => (
           <button
             key={choice.method}
             type="button"
-            class={choice.method === method ? 'button button--primary' : 'button'}
+            class="segmented__option"
             aria-pressed={choice.method === method}
             onClick={() => {
               setMethod(choice.method);
               setMessages([]);
             }}
           >
+            <Icon name={choice.icon} />
             {choice.label}
           </button>
         ))}
       </div>
+      <Notice tone="attention" live={false}>
+        {TEXT.import.keepAfterExport}
+      </Notice>
       {method === 'camera' && (
         <CameraScanner
           onText={(text) => {

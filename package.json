@@ -1,7 +1,8 @@
 {
   "name": "otp-vault",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "private": true,
+  "license": "MIT",
   "description": "Extension Chromium : codes TOTP hors ligne importés depuis Google Authenticator, dans un coffre chiffré local.",
   "type": "module",
   "engines": {

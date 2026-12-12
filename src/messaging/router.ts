@@ -14,7 +14,21 @@ import { isAllowed, isFromExtension, pageOf, type SenderLike } from './sender-po
 /** Ce que le routeur utilise du coffre et du verrouillage automatique. */
 export type VaultApi = Pick<
   VaultService,
-  'status' | 'create' | 'unlock' | 'codes' | 'importAccounts' | 'removeAccount' | 'changePassphrase' | 'erase'
+  | 'status'
+  | 'create'
+  | 'unlock'
+  | 'codes'
+  | 'importAccounts'
+  | 'removeAccount'
+  | 'changePassphrase'
+  | 'erase'
+  | 'exportBackup'
+  | 'importBackup'
+  | 'backupStatus'
+  | 'fingerprintStatus'
+  | 'enableFingerprint'
+  | 'disableFingerprint'
+  | 'unlockWithFingerprint'
 >;
 export type AutoLockApi = Pick<AutoLock, 'recordActivity' | 'lockNow' | 'settings' | 'updateSettings'>;
 export type ClipboardApi = Pick<ClipboardGuard, 'onCopied'>;
@@ -64,7 +78,16 @@ const HANDLERS: Handlers = {
     return converted.ok ? afterUserAction(deps, await deps.vault.importAccounts(converted.value)) : converted;
   },
   'accounts/delete': async ({ id }, deps) => afterUserAction(deps, done(await deps.vault.removeAccount(id))),
+  'backup/export': async (_request, deps) => afterUserAction(deps, await deps.vault.exportBackup()),
+  'backup/status': async (_request, { vault }) => vault.backupStatus(),
+  'backup/import': async ({ backup, passphrase }, deps) => afterUserAction(deps, await deps.vault.importBackup(backup, passphrase)),
   'settings/update': async ({ settings }, deps) => afterUserAction(deps, await deps.autoLock.updateSettings(settings)),
+  'fingerprint/status': async (_request, { vault }) => vault.fingerprintStatus(),
+  // Comme la phrase de passe, l'empreinte repousse le verrouillage automatique : il est programmé dès le déverrouillage.
+  'vault/unlock-fingerprint': async ({ prfSecret }, deps) => afterUserAction(deps, done(await deps.vault.unlockWithFingerprint(prfSecret))),
+  'fingerprint/enable': async ({ passphrase, credentialId, prfSalt, prfSecret }, deps) =>
+    afterUserAction(deps, done(await deps.vault.enableFingerprint(passphrase, { credentialId, prfSalt, prfSecret }))),
+  'fingerprint/disable': async ({ passphrase }, deps) => afterUserAction(deps, done(await deps.vault.disableFingerprint(passphrase))),
 };
 
 export function createRouter(deps: RouterDependencies): Router {

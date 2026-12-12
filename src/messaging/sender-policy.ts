@@ -22,14 +22,40 @@ const PAGES: ReadonlyMap<string, ExtensionPage> = new Map([
 ]);
 
 /**
- * Actions permises à chaque page (ADR-0010, revues par les ADR-0011 et 0013) : la popup lit les réglages pour
- * masquer les codes, supprime les comptes, seule page qui en connaît la liste, et signale chaque copie.
+ * Actions permises à chaque page (ADR-0010, revues par les ADR-0011, 0013, 0014, 0015 et 0016) : la popup lit les
+ * réglages pour masquer les codes, supprime les comptes, seule page qui en connaît la liste, signale chaque copie,
+ * déverrouille par empreinte et rappelle la sauvegarde ; l'accueil restaure une sauvegarde, les options l'exportent,
+ * l'importent et en lisent l'état, et activent ou désactivent l'empreinte.
  */
 export const PERMISSIONS: Readonly<Record<ExtensionPage, ReadonlySet<RequestKind>>> = {
-  popup: new Set(['vault/status', 'vault/unlock', 'vault/lock', 'codes/list', 'accounts/delete', 'settings/get', 'clipboard/copied']),
-  onboarding: new Set(['vault/status', 'vault/create']),
+  popup: new Set([
+    'vault/status',
+    'vault/unlock',
+    'vault/lock',
+    'codes/list',
+    'accounts/delete',
+    'settings/get',
+    'clipboard/copied',
+    'fingerprint/status',
+    'vault/unlock-fingerprint',
+    'backup/status',
+  ]),
+  onboarding: new Set(['vault/status', 'vault/create', 'backup/import']),
   import: new Set(['vault/status', 'accounts/import']),
-  options: new Set(['vault/status', 'vault/lock', 'vault/change-passphrase', 'vault/erase', 'settings/get', 'settings/update']),
+  options: new Set([
+    'vault/status',
+    'vault/lock',
+    'vault/change-passphrase',
+    'vault/erase',
+    'settings/get',
+    'settings/update',
+    'backup/export',
+    'backup/import',
+    'backup/status',
+    'fingerprint/status',
+    'fingerprint/enable',
+    'fingerprint/disable',
+  ]),
 };
 
 function extensionOrigin(extensionId: string): string {

@@ -14,7 +14,15 @@ import { AutoLock } from '../core/vault/auto-lock.ts';
 import { VaultService } from '../core/vault/vault-service.ts';
 import { CLIPBOARD_ALARM, clipboardScheduler, offscreenClipboardCleaner } from '../infrastructure/chrome-clipboard.ts';
 import { LOCK_ALARM, lockScheduler } from '../infrastructure/chrome-lock-scheduler.ts';
-import { activityStore, sessionKeyStore, settingsRepository, throttleRepository, vaultRepository } from '../infrastructure/chrome-storage.ts';
+import {
+  activityStore,
+  backupReminderRepository,
+  fingerprintRepository,
+  sessionKeyStore,
+  settingsRepository,
+  throttleRepository,
+  vaultRepository,
+} from '../infrastructure/chrome-storage.ts';
 import { systemClock } from '../infrastructure/system-clock.ts';
 import { createRouter } from '../messaging/router.ts';
 import { err } from '../shared/result.ts';
@@ -26,6 +34,8 @@ const vault = new VaultService({
   kdf: argon2idKdf,
   random: systemRandom,
   clock: systemClock,
+  fingerprints: fingerprintRepository(chrome.storage.local),
+  backups: backupReminderRepository(chrome.storage.local),
 });
 
 const autoLock = new AutoLock({

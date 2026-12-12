@@ -1,6 +1,6 @@
 # ADR-0008 — Analyse des imports Google Authenticator
 
-- **Statut** : acceptée (plan de la phase 3 validé le 2026-11-25)
+- **Statut** : acceptée (plan de la phase 3 validé le 2026-11-25) ; amendée le 2026-12-03 (phase 8b)
 - **Date** : 2026-11-25
 - **Complète** : ADR-0007 (conventions du domaine) ; ADR-0003 (décodage des QR, en phase 6)
 
@@ -45,8 +45,8 @@ aucune entrée ne doit provoquer d'exception.
 - Textes en UTF-8 strict : une séquence invalide refuse le QR au lieu d'être remplacée en silence.
 - Valeurs « non précisées » (0) : SHA-1, 6 chiffres et TOTP, comme Google. Les valeurs inconnues sont transmises
   telles quelles, et les règles du compte les refusent.
-- Version 1 du format seulement ; lot de 1 à 100 QR, rang inférieur à la taille ; période de 30 s pour un export,
-  qui ne la contient pas.
+- Versions 1 et 2 du format (la version 1 seulement jusqu'à la v1.0.0, voir « Constat après la v1.0 ») ; lot de
+  1 à 100 QR, rang inférieur à la taille ; période de 30 s pour un export, qui ne la contient pas.
 - Liens lus à la main : `+` reste un `+` (RFC 3986), alors que `URLSearchParams` en ferait une espace et
   corromprait le base64. Un paramètre en double est refusé, car ambigu.
 - `otpauth://` : algorithme et type comparés en minuscules ASCII seulement ; le paramètre `issuer` l'emporte sur
@@ -100,6 +100,36 @@ et les comptes sont restitués dans l'ordre des QR.
 - **gitleaks** : la règle générique signale la clé du compte de démonstration des tests (`DEMO_KEY_HEX`). Publique,
   elle est exemptée par sa valeur exacte dans `.gitleaks.toml`, comme la clé publique du manifest. Renommer la
   constante pour échapper à l'outil aurait faussé le contrôle.
+
+## Constat après la v1.0 (2026-11-27) : exports en version 2
+
+- **Constat** : le premier export fait avec une version récente de Google Authenticator a été refusé (« Version
+  d'export non prise en charge »). À la fin de l'export, le propriétaire du projet avait accepté la suppression des
+  comptes que propose l'application : ils n'existaient alors plus nulle part. L'ADR-0012 traite cette suppression.
+- **Cause** : la règle « version 1 seulement » de la phase 3. Les exports réels des preuves venaient d'anciennes
+  versions de l'application, et les autres exports de test, de notre propre encodeur, réglé sur la version 1. La
+  version de l'export refusé n'a pas été relevée, car décoder un vrai export exposerait ses secrets. C'est très
+  probablement la 2 : d'autres décodeurs open source l'acceptent (versions 1 et 2 pour totp-migrator, 0 à 2 pour
+  OfflineOTP), et celui de GNOME Authenticator ignore ce champ.
+- **Décision** : `SUPPORTED_VERSIONS` vaut {1, 2}, et la version 2 se lit comme la version 1. Toute autre version
+  (0, négative, 3 ou plus) reste refusée : elle pourrait changer le sens d'un champ, et une lecture fausse donnerait
+  des codes faux sans le dire. Un refus ne met plus les comptes en danger : l'assistant rappelle de les garder sur le
+  téléphone (ADR-0012). Aucun code d'erreur n'est ajouté.
+- **Diagnostiquer une prochaine version**, sans jamais décoder un export qui contient de vrais comptes :
+  1. dans Google Authenticator, ajouter à la main un compte fictif dont la clé est publique, celle de la RFC 6238
+     (`GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ`, soit « 12345678901234567890 » en ASCII) ;
+  2. exporter ce seul compte, en faire une capture d'écran, puis refuser la suppression ;
+  3. décoder la capture hors de l'extension (zxing-wasm sous Node, comme les tests unitaires), s'arrêter si le
+     secret lu n'est pas la clé publique, et n'afficher que la structure : numéros et types des champs, version, lot ;
+  4. n'accepter la nouvelle version que si chaque champ garde son sens, avec cet export comme cas de test.
+- **Preuves** :
+  - tests unitaires : version 2 lue exactement comme la version 1 ; versions 0, −1, 3, 4, 100 et 2^31 − 1 refusées ;
+    message de refus. Le seul test existant modifié, qui exigeait le refus de la version 2, l'a été avec l'accord du
+    propriétaire du projet ;
+  - de bout en bout, dans Chrome et dans Brave : un export en version 3 refusé avec le rappel, puis un export en
+    version 2 importé, aux codes égaux au calcul de référence ;
+  - essai de mutation : 5 défauts plausibles, tous détectés ;
+  - à faire à la main : lire un vrai export du compte fictif (liste de contrôle).
 
 ## Conséquences
 

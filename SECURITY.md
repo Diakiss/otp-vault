@@ -4,7 +4,11 @@
 
 | Version | Prise en charge |
 | --- | --- |
-| 1.0.x | ✅ |
+| 1.4.x | ✅ |
+| 1.3.x : remplacée par la 1.4.0, qui garde le coffre à la mise à jour | ❌ |
+| 1.2.x : remplacée par la 1.3.0, qui garde le coffre à la mise à jour | ❌ |
+| 1.1.x : remplacée par la 1.2.0, qui garde le coffre à la mise à jour | ❌ |
+| 1.0.0, sans tag : refuse les exports des versions récentes de Google Authenticator | ❌ |
 | Versions antérieures (phases de développement) | ❌ |
 
 ## Signaler une faille
@@ -19,8 +23,8 @@ exemple par le signalement privé de vulnérabilités de GitHub s'il est activé
 
 ## Périmètre
 
-Font partie du périmètre : le coffre chiffré, la messagerie entre les pages et le service worker, l'analyse des
-imports, l'interface, le paquet et sa reproductibilité.
+Font partie du périmètre : le coffre chiffré, la sauvegarde chiffrée et son rappel, le déverrouillage par empreinte, la messagerie
+entre les pages et le service worker, l'analyse des imports, l'interface, le paquet et sa reproductibilité.
 
 Sont hors du périmètre, car reconnus comme impossibles à couvrir (voir le modèle de menaces) :
 
@@ -31,5 +35,5 @@ Sont hors du périmètre, car reconnus comme impossibles à couvrir (voir le mod
 ## Vérifier une version
 
 Le paquet est reproductible : `npm run package` donne, pour un même code, la même empreinte SHA-256 que celle
-annoncée dans le tag de la version (`git show v1.0.0`). La [liste de contrôle de sécurité](docs/liste-de-controle-securite.md)
+annoncée dans le tag de la version (`git show v1.4.0`). La [liste de contrôle de sécurité](docs/liste-de-controle-securite.md)
 décrit ce qui a été vérifié pour cette version.

@@ -4,6 +4,7 @@ import type { ImportEntry } from '../../core/import/import-entry.ts';
 import type { ImportSummary, VaultStatus } from '../../messaging/protocol.ts';
 import { goTo } from '../components/navigation.ts';
 import { Notice } from '../components/Notice.tsx';
+import { PageHeader } from '../components/PageHeader.tsx';
 import { vaultClient } from '../components/vault-client.ts';
 import { responseErrorText } from '../text/error-text.ts';
 import { TEXT } from '../text/fr.ts';
@@ -72,7 +73,7 @@ export function ImportWizard(): JSX.Element {
 
   return (
     <main class="page">
-      <h1>{TEXT.import.title}</h1>
+      <PageHeader title={TEXT.import.title} />
       {statusError !== undefined && <Notice tone="erreur">{statusError}</Notice>}
       {status?.state === 'absent' ? (
         <section class="section">
@@ -131,6 +132,10 @@ function StepContent({ step, session, onStart, onRead, onPreview, onRestart, onS
             <h2 id="regards">{TEXT.import.privacyTitle}</h2>
             <p>{TEXT.import.privacy}</p>
             <p>{TEXT.import.keepOnPhone}</p>
+          </section>
+          <section class="callout" aria-labelledby="garder">
+            <h2 id="garder">{TEXT.import.keepTitle}</h2>
+            <p>{TEXT.import.keepAfterExport}</p>
           </section>
           <div class="row">
             <button type="button" class="button button--primary" onClick={onStart}>

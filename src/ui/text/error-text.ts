@@ -1,7 +1,8 @@
 /**
  * Messages des erreurs renvoyées par le service worker (ADR-0011). La table couvre chaque code à la compilation : un
  * code ajouté au protocole sans message ne compile pas. Un code inconnu, qui ne peut venir que d'une réponse
- * inattendue, donne un message générique.
+ * inattendue, donne un message générique. Les refus propres à l'empreinte, que seuls ses messages produisent, ont
+ * leur table à côté de ceux de WebAuthn (fingerprint-text.ts, ADR-0015).
  */
 import {
   MAX_ACCOUNTS,
@@ -10,10 +11,10 @@ import {
   MIN_INACTIVITY_MINUTES,
   MIN_PASSPHRASE_LENGTH,
 } from '../../messaging/page-rules.ts';
-import type { ResponseError } from '../../messaging/protocol.ts';
+import type { FingerprintError, ResponseError } from '../../messaging/protocol.ts';
 import { TEXT } from './fr.ts';
 
-const RESPONSE_ERROR_TEXT: Readonly<Record<ResponseError, string>> = {
+const RESPONSE_ERROR_TEXT: Readonly<Record<Exclude<ResponseError, FingerprintError>, string>> = {
   'expediteur-refuse': 'Demande refusée : elle ne vient pas de l\'extension.',
   'page-non-autorisee': 'Cette page n\'a pas le droit de faire cette action.',
   'message-invalide': 'Demande mal formée.',

@@ -3,10 +3,13 @@
 Extension pour navigateurs Chromium (Chrome, Brave, Edge) qui affiche les codes TOTP de comptes importés depuis
 Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké localement.
 
-> **État : version 1.0.0 (phase 7 terminée).** Toutes les fonctions et la revue de sécurité sont livrées. Le tag
-> `v1.0.0` sera posé une fois faites les vérifications manuelles de la [liste de contrôle](docs/liste-de-controle-securite.md).
+> **État : version 1.4.0 (phase 11 terminée).** Elle réunit la 1.0 et sa revue de sécurité, la sauvegarde chiffrée
+> (phase 8a), la lecture des exports des versions récentes de Google Authenticator (phase 8b), le déverrouillage par
+> empreinte (phase 9), le rappel de sauvegarde (phase 10) et la refonte visuelle (phase 11). Le tag `v1.4.0` sera
+> posé une fois faites les vérifications manuelles de la [liste de contrôle](docs/liste-de-controle-securite.md).
 > Avant d'importer un compte, lire le [guide d'utilisation](docs/guide-utilisateur.md) : les comptes critiques
-> restent sur le téléphone.
+> restent sur le téléphone, et la suppression que propose Google Authenticator à la fin de l'export est toujours à
+> refuser.
 
 ## Sécurité en bref
 
@@ -17,6 +20,10 @@ Google Authenticator, **hors ligne**, à partir d'un coffre chiffré stocké loc
 - Interface : les pages ne voient que les codes, jamais un secret, et peuvent les masquer ; la phrase de passe n'y reste pas après usage : [ADR-0011](docs/adr/0011-interfaces.md).
 - Import : QR lus en mémoire par zxing-wasm, servi par l'extension elle-même, sans aucune requête réseau ; aucune image conservée, caméra éteinte dès la lecture finie : [ADR-0012](docs/adr/0012-assistant-d-import.md).
 - Presse-papiers vidé 30 s après la copie d'un code, par un document hors écran qui ne le lit jamais ; paquet reproductible, à l'empreinte SHA-256 vérifiable : [ADR-0013](docs/adr/0013-durcissement-v1.md).
+- Sauvegarde chiffrée : le coffre tel qu'il est stocké, relu strictement avant tout déchiffrement ; restauration en une seule écriture, avec un sel et une DEK neufs ; aucune permission de plus : [ADR-0014](docs/adr/0014-sauvegarde-chiffree.md).
+- Déverrouillage par empreinte (Touch ID, Windows Hello) : clé d'accès de l'appareil et extension PRF de WebAuthn, qui chiffrent une seconde copie de la DEK ; la phrase de passe reste la clé principale, redemandée au moins tous les 14 jours ; aucune permission de plus : [ADR-0015](docs/adr/0015-deverrouillage-par-empreinte.md).
+- Rappel de sauvegarde : la popup et les options signalent un coffre jamais exporté, ou modifié depuis le dernier export, en comparant l'empreinte SHA-256 du coffre chiffré à celle de la dernière sauvegarde ; rien n'est déchiffré : [ADR-0016](docs/adr/0016-rappel-de-sauvegarde.md).
+- Interface plate et compacte, en clair et en sombre ; les actions récurrentes sont des icônes dessinées pour le projet, avec leur nom pour les lecteurs d'écran et en infobulle ; ni dépendance, ni style en ligne : [ADR-0017](docs/adr/0017-refonte-visuelle.md).
 - Menaces couvertes et risques restants : [modèle de menaces](docs/modele-de-menaces.md) ; revue de sécurité : [liste de contrôle](docs/liste-de-controle-securite.md) ; signaler une faille : [SECURITY.md](SECURITY.md).
 - Codes calculés par WebCrypto selon les RFC 4226 et 6238, sans dépendance, vérifiés par les vecteurs officiels : [ADR-0007](docs/adr/0007-conventions-du-domaine.md).
 - Imports lus par du code écrit à la main, borné et soumis au fuzzing ; libellés nettoyés contre l'usurpation visuelle : [ADR-0008](docs/adr/0008-import-google-authenticator.md).
@@ -84,3 +91,7 @@ docs/         guide d'utilisation, modèle de menaces, liste de contrôle de sé
               et rapports de phases
 spikes/       bancs d'essai jetables de la phase 0
 ```
+
+## Licence
+
+[MIT](LICENSE).

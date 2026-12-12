@@ -1,10 +1,16 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { TEXT } from '../text/fr.ts';
+import { IconButton } from './IconButton.tsx';
+import type { IconName } from './icon-paths.ts';
 import { useFocusOnMount } from './use-focus.ts';
 
 interface ConfirmActionProps {
   readonly label: string;
+  /** Premier temps réduit à cette icône (ADR-0017), le libellé restant son nom. */
+  readonly icon?: IconName;
+  /** Nom plus précis que le libellé, par exemple avec le compte visé. */
+  readonly accessibleName?: string;
   readonly question: string;
   readonly confirmLabel: string;
   readonly onConfirm: () => void;
@@ -12,8 +18,22 @@ interface ConfirmActionProps {
 }
 
 /** Action destructive en deux temps : le premier clic pose la question, le second confirme (ADR-0011). */
-export function ConfirmAction({ label, question, confirmLabel, onConfirm, disabled = false }: ConfirmActionProps): JSX.Element {
+export function ConfirmAction({ label, icon, accessibleName, question, confirmLabel, onConfirm, disabled = false }: ConfirmActionProps): JSX.Element {
   const [asking, setAsking] = useState(false);
+  if (!asking && icon !== undefined) {
+    return (
+      <IconButton
+        icon={icon}
+        label={label}
+        accessibleName={accessibleName}
+        danger
+        disabled={disabled}
+        onClick={() => {
+          setAsking(true);
+        }}
+      />
+    );
+  }
   if (!asking) {
     return (
       <button
