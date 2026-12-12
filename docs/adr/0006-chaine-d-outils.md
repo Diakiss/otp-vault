@@ -55,3 +55,21 @@ Total : 132 paquets, dont **1 seul livré** dans l'extension.
 - `npm run verify` (types, lint, tests et couverture, construction, contrôle des fichiers livrés) est la porte
   d'entrée unique, en local comme en CI.
 - À réévaluer quand `typescript-eslint` prendra en charge TypeScript 7.
+
+## Constats de la publication (2026-12-12)
+
+- **Deuxième exception pour un correctif de sécurité.** La première CI sur GitHub a échoué sur `npm audit`, pour deux
+  outils de développement arrivés par ESLint ; aucun n'entre dans l'extension.
+  - `cross-spawn` 7.0.6 : trois injections de commandes sous Windows, sévérité critique (GHSA-ghv9-86vm-4v8m,
+    GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f). Retenu : **7.1.1**, publié 13 jours et 23 heures plus tôt, premier à
+    corriger les trois avis, plutôt que 7.1.2, publié près de 5 heures après lui.
+  - `minimatch` 11.0.9 : GHSA-3924-r96c-gp9w, sévérité faible. Retenu : **11.0.10**, publié 12 jours plus tôt.
+  - Mêmes dépendances qu'avant, aucun script d'installation. Les plages d'ESLint admettent ces versions : seul le
+    fichier de verrouillage change. `npm audit` : 0 vulnérabilité.
+- **`npm audit --omit=dev` ne suffit pas** : il ignore les outils de développement, que la CI audite. C'est ce qui a
+  laissé passer ces avis avant la publication. Les vérifications locales passent désormais par `npm run audit`,
+  comme la CI.
+- **gitleaks-action au premier push d'une branche** : l'action analyse les commits poussés à partir du parent du
+  premier. Quand ce premier commit est celui qui ouvre l'historique, il n'a pas de parent : git refuse la plage et
+  l'analyse échoue avant de commencer. Sans conséquence ensuite : les pushes suivants et les PR ont une plage valide.
+  L'historique complet avait été analysé en local (`gitleaks git`), sans aucune fuite.
